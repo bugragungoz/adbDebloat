@@ -2,11 +2,11 @@
 
 Windows desktop app that removes, disables and restores packages on an Android phone through adb: a Rust core
 (`crates/adb-core`), a Tauri v2 shell (`src-tauri`) and a TypeScript + Preact interface on the Bugra design
-system (`src`). Read `CONTRIBUTING.md` for the commands and the rules every change keeps, and
-`docs/design/ADDED.md` before touching the interface.
+system (`src`). Read `CONTRIBUTING.md` for the rules every change keeps, `docs/DEVELOPMENT.md`
+for the commands, and `docs/design/ADDED.md` before touching the interface.
 
 Talk to the owner in Turkish. Write code, comments, commits and docs in English; `README.tr.md` is Turkish and
-says the same as `README.md`.
+says the same as `README.md`, and so do `docs/MANUAL.md` and `docs/MANUAL.tr.md`.
 
 - Evidence over assertion: keep *verified* (you ran it and saw it), *unit-tested* and *not verified* apart in
   every report. The simulated phone is not a real phone; say which one it was.
