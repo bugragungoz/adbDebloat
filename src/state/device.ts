@@ -6,6 +6,7 @@ import { computed, signal } from '@preact/signals';
 import { api } from '../api';
 import type { AppRow, DeviceEntry, DeviceInfo, Status } from '../api/types';
 import { errorMessage } from '../lib/errors';
+import { clearSelection, openPackage } from './ui';
 
 export const status = signal<Status | null>(null);
 export const statusError = signal<string | null>(null);
@@ -26,23 +27,34 @@ export const current = computed<DeviceEntry | null>(() => {
 export const ready = computed(() => (current.value?.state === 'ready' ? current.value : null));
 
 let loadedFor: string | null = null;
+/** The last phone read, kept while it is away so its selection survives a loose cable. */
+let lastPhone: string | null = null;
 
 export async function loadPackages(): Promise<void> {
   const d = ready.value;
   if (!d) return;
   loadingPackages.value = true;
   try {
-    packages.value = await api.getPackages(d.serial);
+    const rows = await api.getPackages(d.serial);
+    // Another phone may have come in while this one answered.
+    if (loadedFor !== d.serial) return;
+    packages.value = rows;
     packagesError.value = null;
   } catch (e) {
-    packagesError.value = errorMessage(e);
+    if (loadedFor === d.serial) packagesError.value = errorMessage(e);
   } finally {
-    loadingPackages.value = false;
+    if (loadedFor === d.serial || loadedFor === null) loadingPackages.value = false;
   }
 }
 
 async function loadDevice(serial: string): Promise<void> {
   loadedFor = serial;
+  if (lastPhone !== serial) {
+    // A selection made on one phone never carries over to another.
+    clearSelection();
+    openPackage.value = null;
+    lastPhone = serial;
+  }
   device.value = null;
   packages.value = null;
   packagesError.value = null;
@@ -56,7 +68,15 @@ async function loadDevice(serial: string): Promise<void> {
   }
 }
 
-export async function refreshStatus(): Promise<void> {
+let asking: Promise<void> | null = null;
+
+/** Asks for the status; a slow adb gets one question at a time, not one more every two seconds. */
+export function refreshStatus(): Promise<void> {
+  asking ??= askStatus().finally(() => (asking = null));
+  return asking;
+}
+
+async function askStatus(): Promise<void> {
   try {
     status.value = await api.getStatus();
     statusError.value = null;
@@ -64,6 +84,11 @@ export async function refreshStatus(): Promise<void> {
     statusError.value = errorMessage(e);
     return;
   }
+  followPhone();
+}
+
+/** Reads the phone in use when it is a new one, and forgets one that went away. */
+function followPhone(): void {
   const d = ready.value;
   if (d && d.serial !== loadedFor) void loadDevice(d.serial);
   if (!d && loadedFor) {
@@ -75,7 +100,7 @@ export async function refreshStatus(): Promise<void> {
 
 export function choose(serial: string): void {
   chosenSerial.value = serial;
-  void refreshStatus();
+  followPhone();
 }
 
 let timer: ReturnType<typeof setInterval> | null = null;

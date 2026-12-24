@@ -53,7 +53,7 @@ export interface Status {
 
 export type PackageState = 'installed' | 'disabled' | 'removed';
 export type Removal = 'recommended' | 'advanced' | 'expert' | 'unsafe';
-export type Protection = 'core' | 'unsafe' | 'launcher' | 'keyboard';
+export type Protection = 'core' | 'unsafe' | 'launcher' | 'keyboard' | 'homeUnknown';
 export type Verdict = 'allowed' | 'needsExpert' | 'protected';
 
 export interface AppRow {
@@ -82,6 +82,8 @@ export type FailureCode =
   | 'protected'
   | 'needs_expert'
   | 'no_answer'
+  | 'stopped'
+  | 'apk_gone'
   | 'other';
 
 export interface ItemResult {

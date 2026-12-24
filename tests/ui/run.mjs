@@ -117,6 +117,27 @@ test('nothing changes before the review, and the batch lands in History where it
   await context.close();
 });
 
+test('an app the owner installed gets a warning, and undo says it is gone', async () => {
+  const { page, context, problems } = await open();
+  await nav(page, 'Apps');
+  await page.getByPlaceholder('Search name or package').fill('spotify');
+  await page.getByRole('checkbox', { name: /^Select .*spotify/i }).check();
+  await page.getByRole('region', { name: 'Selection' }).getByRole('button', { name: 'Remove 1' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByText('1 app here cannot be restored').waitFor();
+  await dialog.getByRole('button', { name: 'Remove 1 app' }).click();
+  await dialog.getByText('Done: 1 changed, 0 not changed.').waitFor();
+  await dialog.getByRole('button', { name: 'Close' }).last().click();
+  await nav(page, 'History');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore 1 app' }).click();
+  dialog = page.getByRole('dialog', { name: 'Finished' });
+  await dialog.getByText('Done: 0 changed, 1 not changed.').waitFor();
+  await dialog.getByText('The phone no longer has its APK').waitFor();
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
 test('select recommended picks only what may go', async () => {
   const { page, context } = await open();
   await nav(page, 'Apps');

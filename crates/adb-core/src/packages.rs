@@ -2,8 +2,9 @@
 //!
 //! Without root nothing can be deleted from the system partition. "Removed" here means what
 //! `pm uninstall -k --user 0` does: the package is uninstalled for the main user, its APK stays in
-//! the system image and its data is kept, so `pm install-existing` brings it back as it was. A
-//! factory reset brings every removed system app back too.
+//! the system image and its data is kept, so `pm install-existing` brings it back. A factory reset
+//! brings every removed system app back too. An app the owner installed has no copy in the system
+//! image: when no other user has it, Android deletes its APK and only its data stays.
 
 use crate::sections::{script, split_sections};
 use serde::{Deserialize, Serialize};

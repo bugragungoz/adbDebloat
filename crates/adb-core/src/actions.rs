@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Action {
-    /// `pm uninstall -k --user 0`: gone for the main user, data kept, can be restored.
+    /// `pm uninstall -k --user 0`: gone for the main user, data kept. A preinstalled app can be
+    /// restored; one the owner installed loses its APK (unless another user has it) and cannot.
     Remove,
     /// `pm disable-user --user 0`: stays installed but never runs. Some phones (MIUI) refuse it
     /// for their own apps; Remove works there.
@@ -82,6 +83,10 @@ pub enum FailureCode {
     NeedsExpert,
     /// adb or the phone did not answer (a cable came out, the phone locked up).
     NoAnswer,
+    /// The owner stopped the batch before this package.
+    Stopped,
+    /// An app the owner installed: removing it deleted its APK, so there is nothing to restore.
+    ApkGone,
     Other,
 }
 

@@ -122,11 +122,30 @@ impl<'a> Adb<'a> {
                 code: FailureCode::NoAnswer,
                 detail: out.text(),
             }),
-            Ok(out) => outcome(action, state, &out.text()),
+            Ok(out) => {
+                outcome(action, state, &out.text())?;
+                if action == Action::Restore && state == PackageState::Removed {
+                    self.check_apk(serial, package)?;
+                }
+                Ok(())
+            }
             Err(e) => Err(Failure {
                 code: FailureCode::NoAnswer,
                 detail: e.to_string(),
             }),
+        }
+    }
+
+    /// Whether the main user has the package with an APK. `pm install-existing` says "installed"
+    /// even when the APK is gone (an app the owner installed and then removed), so its word is
+    /// not enough.
+    fn check_apk(&self, serial: &str, package: &str) -> Result<(), Failure> {
+        let fail = |code, detail| Err(Failure { code, detail });
+        match self.shell(serial, &format!("pm path {package}"), SHORT) {
+            Ok(out) if lost_device(&out) => fail(FailureCode::NoAnswer, out.text()),
+            Ok(out) if out.stdout.lines().any(|l| l.trim().starts_with("package:")) => Ok(()),
+            Ok(_) => fail(FailureCode::ApkGone, String::new()),
+            Err(e) => fail(FailureCode::NoAnswer, e.to_string()),
         }
     }
 
@@ -239,7 +258,8 @@ pub fn run_batch(
         };
         let verdict = || assess(name, knowledge.get(name), device, expert);
         let result = match before {
-            _ if stop.load(Ordering::Relaxed) || silent >= 2 => fail(FailureCode::NoAnswer),
+            _ if stop.load(Ordering::Relaxed) => fail(FailureCode::Stopped),
+            _ if silent >= 2 => fail(FailureCode::NoAnswer),
             None => fail(FailureCode::Unknown),
             Some(_) if action != Action::Restore && verdict() == Verdict::NeedsExpert => fail(FailureCode::NeedsExpert),
             Some(_) if action != Action::Restore && verdict() != Verdict::Allowed => fail(FailureCode::Protected),

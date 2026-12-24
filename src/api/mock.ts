@@ -273,6 +273,8 @@ function change(action: Action, p: SimPackage): ItemResult['failure'] | null {
     p.state = 'disabled';
   } else {
     if (p.state === 'installed') return { code: 'nothing_to_do', detail: '' };
+    // As on a real phone: removing an app the owner installed deletes its APK.
+    if (p.state === 'removed' && !p.system) return { code: 'apk_gone', detail: '' };
     p.state = 'installed';
   }
   return null;
@@ -314,7 +316,7 @@ export const mockApi: Api = {
         const item: ItemResult = { package: name, before: p?.state ?? null, ok: false };
         if (k?.label) item.label = k.label;
         const v = verdict(name, k?.removal ?? null);
-        if (stopRequested) item.failure = { code: 'no_answer', detail: '' };
+        if (stopRequested) item.failure = { code: 'stopped', detail: '' };
         else if (!p) item.failure = { code: 'unknown', detail: '' };
         else if (action !== 'restore' && v.verdict === 'needsExpert') item.failure = { code: 'needs_expert', detail: '' };
         else if (action !== 'restore' && v.verdict === 'protected') item.failure = { code: 'protected', detail: '' };

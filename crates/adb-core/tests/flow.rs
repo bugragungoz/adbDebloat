@@ -192,6 +192,46 @@ fn disable_where_the_maker_allows_it() {
 }
 
 #[test]
+fn an_app_the_owner_installed_is_not_reported_as_restored() {
+    let sim = Simulator::new(Phone::redmi());
+    let adb = Adb::new(&sim);
+    let info = adb.info("4b2a1c3d").unwrap();
+    let run = |action, name: &str| {
+        run_batch(
+            &adb,
+            "4b2a1c3d",
+            action,
+            &names(&[name]),
+            &Knowledge::builtin(),
+            &info,
+            false,
+            &AtomicBool::new(false),
+            &mut |_, _| {},
+        )
+        .unwrap()
+        .remove(0)
+    };
+    // Android deletes the APK, then answers "installed" to install-existing all the same.
+    assert!(run(Action::Remove, "com.spotify.music").ok);
+    let back = run(Action::Restore, "com.spotify.music");
+    assert_eq!(back.failure.unwrap().code, FailureCode::ApkGone);
+    assert_eq!(sim.state("com.spotify.music"), Some(PackageState::Removed));
+    // Disabling it can be undone.
+    let sim = Simulator::new(Phone::redmi());
+    let adb = Adb::new(&sim);
+    adb.change(
+        "4b2a1c3d",
+        Action::Disable,
+        "com.spotify.music",
+        PackageState::Installed,
+    )
+    .unwrap();
+    adb.change("4b2a1c3d", Action::Restore, "com.spotify.music", PackageState::Disabled)
+        .unwrap();
+    assert_eq!(sim.state("com.spotify.music"), Some(PackageState::Installed));
+}
+
+#[test]
 fn stops_when_the_phone_goes_away_and_when_asked() {
     let sim = Simulator::new(Phone::redmi());
     let adb = Adb::new(&sim);
@@ -212,7 +252,7 @@ fn stops_when_the_phone_goes_away_and_when_asked() {
         &mut |_, _| {},
     )
     .unwrap();
-    assert_eq!(r[0].failure.as_ref().unwrap().code, FailureCode::NoAnswer);
+    assert_eq!(r[0].failure.as_ref().unwrap().code, FailureCode::Stopped);
     assert_eq!(sim.state("com.miui.analytics"), Some(PackageState::Installed));
 
     // The cable comes out after the list was read: the first two commands get no answer, and

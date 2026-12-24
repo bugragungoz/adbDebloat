@@ -86,6 +86,8 @@ export function ReviewDialog() {
   const go = rows.filter((x) => canApply(req.action, x));
   const skip = rows.filter((x) => !canApply(req.action, x));
   const risky = go.filter((x) => x.removal === 'advanced' || x.removal === 'expert' || x.removal === null);
+  // Android keeps no copy of an app the owner installed, so removing it cannot be undone.
+  const yours = req.action === 'remove' ? go.filter((x) => !x.system) : [];
   const running = r !== null && r.session === null && r.error === null;
   const finished = r !== null && !running;
   const title = finished
@@ -130,6 +132,11 @@ export function ReviewDialog() {
       ) : (
         <div class="review-groups">
           <p class="review-intro">{t(`review.explain.${req.action}`)}</p>
+          {yours.length ? (
+            <Note icon="alert" tone="warn" title={t('review.yoursTitle', { count: yours.length })}>
+              {t('review.yoursBody', { names: yours.map(displayName).join(', ') })}
+            </Note>
+          ) : null}
           {risky.length && req.action !== 'restore' ? (
             <Note icon="alert" tone="warn" title={t('review.riskyTitle', { count: risky.length })}>
               {t('review.riskyBody')}

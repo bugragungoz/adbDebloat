@@ -107,7 +107,7 @@
   },
   "apps": {
     "title": "Apps",
-    "subtitle": "Everything installed on the phone, the safest to remove first. Select apps, then remove or disable them: you see the list before anything changes, and everything can be restored.",
+    "subtitle": "Everything installed on the phone, the safest to remove first. Select apps, then remove or disable them: you see the list before anything changes, and every preinstalled app can be restored.",
     "reload": "Read again",
     "searchPlaceholder": "Search name or package",
     "showLabel": "Show",
@@ -165,6 +165,7 @@
     "unsafe": "Marked Unsafe: removing it can stop the phone from starting.",
     "launcher": "It is the home screen in use. Choose another home app on the phone first.",
     "keyboard": "It is the keyboard in use; without it nothing could be typed, not even a PIN. Choose another keyboard first.",
+    "homeUnknown": "The phone did not say which home screen it uses, so nothing is removed or disabled. Read the phone again; Android before 7 cannot say.",
     "needsExpert": "Marked Expert. Turn on expert mode in Settings to remove it."
   },
   "list": {
@@ -213,7 +214,7 @@
     },
     "undoTitle": "Undo this batch?",
     "explain": {
-      "remove": "Each app is uninstalled for you (user 0). Its APK stays in the phone's system and its data is kept, so it can be restored here at any time; a factory reset also brings it back.",
+      "remove": "Each app is uninstalled for you (user 0) and its data is kept. The APK of a preinstalled app stays in the phone's system, so it can be restored here at any time; a factory reset also brings it back.",
       "disable": "Each app stays installed but never runs and its icon disappears. Some makers, Xiaomi among them, do not let adb disable their own apps; remove those instead.",
       "restore": "Each app is installed again for you, or switched back on, with the data it had."
     },
@@ -240,6 +241,12 @@
       "other": "{count} apps here are not marked Recommended"
     },
     "riskyBody": "Read what each one does in its panel. If something stops working, restore the app from History.",
+    "yoursTitle": {
+      "one": "{count} app here cannot be restored",
+      "other": "{count} apps here cannot be restored"
+    },
+    "yoursBody": "You installed: {names}. Android deletes the APK of such an app, so getting it back means installing it from its store again. Disable it instead if you may want it back.",
+    "phoneChanged": "The phone was disconnected or changed, so the review was closed. Nothing was sent.",
     "expertTitle": "Expert mode is on",
     "expertBody": "Apps marked Expert can break important features. Remove them one at a time and check the phone after each.",
     "start": {
@@ -293,6 +300,8 @@
     "protected": "Kept by adbDebloat's safety rules.",
     "needs_expert": "Marked Expert; expert mode is off.",
     "no_answer": "The phone did not answer.",
+    "stopped": "You stopped the batch before this one.",
+    "apk_gone": "The phone no longer has its APK. Install it from its store again.",
     "other": "Unexpected answer:"
   },
   "history": {

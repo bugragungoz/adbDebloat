@@ -2,17 +2,21 @@
  * A batch from review to result. Nothing changes on the phone before the owner has seen the list
  * in the review dialog and pressed Start; the Rust side checks the safety rules again.
  */
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { api } from '../api';
 import type { Action, ItemResult, Session } from '../api/types';
+import { t } from '../i18n';
 import { errorMessage } from '../lib/errors';
 import { loadPackages, ready } from './device';
 import { loadHistory } from './history';
+import { toast } from './toasts';
 import { clearSelection } from './ui';
 
 export interface Review {
   action: Action;
   packages: string[];
+  /** The phone the list was made for; the batch runs on this one or not at all. */
+  serial: string | null;
   /** Where the batch came from, for the dialog's wording. */
   undo?: Session;
 }
@@ -30,8 +34,17 @@ export const run = signal<Run | null>(null);
 
 export function openReview(action: Action, packages: string[], undo?: Session): void {
   run.value = null;
-  review.value = { action, packages, undo };
+  review.value = { action, packages, serial: ready.peek()?.serial ?? null, undo };
 }
+
+// The phone under an open review went away or another took its place: the list no longer holds.
+effect(() => {
+  const serial = ready.value?.serial ?? null;
+  const open = review.peek();
+  if (!open || run.peek() || open.serial === serial) return;
+  closeReview();
+  toast(t('review.phoneChanged'), { tone: 'warn' });
+});
 
 export function closeReview(): void {
   review.value = null;
@@ -41,7 +54,7 @@ export function closeReview(): void {
 export async function startBatch(packages: string[]): Promise<void> {
   const r = review.value;
   const d = ready.value;
-  if (!r || !d || !packages.length) return;
+  if (!r || !d || d.serial !== r.serial || !packages.length) return;
   run.value = { action: r.action, total: packages.length, results: [], session: null, error: null };
   const off = await api.onBatchProgress((p) => {
     const current = run.value;

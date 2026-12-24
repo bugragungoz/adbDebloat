@@ -107,7 +107,7 @@
   },
   "apps": {
     "title": "Uygulamalar",
-    "subtitle": "Telefonda kurulu her şey, kaldırması en güvenli olanlar başta. Uygulamaları seçin, sonra kaldırın ya da devre dışı bırakın: bir şey değişmeden önce listeyi görürsünüz ve her şey geri yüklenebilir.",
+    "subtitle": "Telefonda kurulu her şey, kaldırması en güvenli olanlar başta. Uygulamaları seçin, sonra kaldırın ya da devre dışı bırakın: bir şey değişmeden önce listeyi görürsünüz ve telefonla gelen her uygulama geri yüklenebilir.",
     "reload": "Yeniden oku",
     "searchPlaceholder": "Ad ya da paket ara",
     "showLabel": "Göster",
@@ -165,6 +165,7 @@
     "unsafe": "Güvensiz olarak işaretli: kaldırmak telefonun açılmamasına yol açabilir.",
     "launcher": "Kullanılan ana ekran bu. Önce telefonda başka bir ana ekran uygulaması seçin.",
     "keyboard": "Kullanılan klavye bu; o olmadan bir PIN bile yazılamaz. Önce başka bir klavye seçin.",
+    "homeUnknown": "Telefon hangi ana ekranı kullandığını söylemedi, bu yüzden hiçbir şey kaldırılmaz ya da devre dışı bırakılmaz. Telefonu yeniden okuyun; Android 7 öncesi bunu söyleyemez.",
     "needsExpert": "Uzman olarak işaretli. Kaldırmak için Ayarlar'dan uzman modunu açın."
   },
   "list": {
@@ -213,7 +214,7 @@
     },
     "undoTitle": "Bu işlem geri alınsın mı?",
     "explain": {
-      "remove": "Her uygulama sizin için (kullanıcı 0) kaldırılır. APK'sı telefonun sisteminde kalır ve verisi korunur; bu yüzden istediğiniz zaman buradan geri yüklenebilir. Fabrika ayarlarına sıfırlama da geri getirir.",
+      "remove": "Her uygulama sizin için (kullanıcı 0) kaldırılır ve verisi korunur. Telefonla gelen bir uygulamanın APK'sı telefonun sisteminde kalır; bu yüzden istediğiniz zaman buradan geri yüklenebilir. Fabrika ayarlarına sıfırlama da geri getirir.",
       "disable": "Her uygulama kurulu kalır ama hiç çalışmaz ve simgesi kaybolur. Aralarında Xiaomi'nin de olduğu bazı üreticiler, adb'nin kendi uygulamalarını devre dışı bırakmasına izin vermez; onları kaldırın.",
       "restore": "Her uygulama sizin için yeniden kurulur ya da yeniden açılır, verisiyle birlikte."
     },
@@ -240,6 +241,12 @@
       "other": "Buradaki {count} uygulama Önerilen olarak işaretli değil"
     },
     "riskyBody": "Her birinin ne yaptığını panelinde okuyun. Bir şey çalışmazsa uygulamayı Geçmiş'ten geri yükleyin.",
+    "yoursTitle": {
+      "one": "Buradaki {count} uygulama geri yüklenemez",
+      "other": "Buradaki {count} uygulama geri yüklenemez"
+    },
+    "yoursBody": "Sizin kurduklarınız: {names}. Android böyle bir uygulamanın APK'sını siler; geri almak için mağazasından yeniden kurmanız gerekir. Geri isteyebilecekseniz devre dışı bırakın.",
+    "phoneChanged": "Telefonun bağlantısı kesildi ya da telefon değişti, bu yüzden inceleme kapatıldı. Telefona hiçbir şey gönderilmedi.",
     "expertTitle": "Uzman modu açık",
     "expertBody": "Uzman olarak işaretli uygulamalar önemli özellikleri bozabilir. Onları birer birer kaldırın ve her birinden sonra telefonu deneyin.",
     "start": {
@@ -293,6 +300,8 @@
     "protected": "adbDebloat'ın güvenlik kuralları korudu.",
     "needs_expert": "Uzman olarak işaretli; uzman modu kapalı.",
     "no_answer": "Telefon yanıt vermedi.",
+    "stopped": "İşlemi bundan önce durdurdunuz.",
+    "apk_gone": "Telefonda artık APK'sı yok. Mağazasından yeniden kurun.",
     "other": "Beklenmeyen yanıt:"
   },
   "history": {
