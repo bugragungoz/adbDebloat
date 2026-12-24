@@ -1,25 +1,21 @@
-import type { ComponentChildren } from 'preact';
-
 export interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: ComponentChildren;
-  disabled?: boolean;
+  label: string;
+  /** What off means, or what it affects. */
   hint?: string;
 }
 
-/** Bugra Switch (added in Bugra): role="switch", the track fills with accent when on. */
-export function Switch({ checked, onChange, label, disabled, hint }: SwitchProps) {
+/** On or off, at once. */
+export function Switch({ checked, onChange, label, hint }: SwitchProps) {
   return (
-    <div class="switch-row">
-      <button type="button" role="switch" class="bg-switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}>
-        <span class="bg-switch-track" aria-hidden="true">
-          <span class="bg-switch-thumb" />
-        </span>
-        <span>{label}</span>
-      </button>
-      {hint ? <p class="bg-field-msg">{hint}</p> : null}
-    </div>
+    <button type="button" role="switch" class="switch-row" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}>
+      <span class="switch-track" aria-hidden="true" />
+      <span>
+        <span class="switch-text">{label}</span>
+        {hint ? <span class="note">{hint}</span> : null}
+      </span>
+    </button>
   );
 }
 
@@ -28,12 +24,11 @@ export interface CheckboxProps {
   indeterminate?: boolean;
   onChange: (checked: boolean) => void;
   label: string;
-  hideLabel?: boolean;
   disabled?: boolean;
 }
 
-/** Checkbox (added): native input, 3:1 outline, accent fill with a check when on. */
-export function Checkbox({ checked, indeterminate, onChange, label, hideLabel, disabled }: CheckboxProps) {
+/** Checkbox (added): picks a row; the label is for a screen reader. */
+export function Checkbox({ checked, indeterminate, onChange, label, disabled }: CheckboxProps) {
   return (
     <label class="checkbox" onClick={(e) => e.stopPropagation()}>
       <input
@@ -44,9 +39,8 @@ export function Checkbox({ checked, indeterminate, onChange, label, hideLabel, d
           if (el) el.indeterminate = !!indeterminate;
         }}
         onChange={(e) => onChange((e.currentTarget as HTMLInputElement).checked)}
-        aria-label={hideLabel ? label : undefined}
+        aria-label={label}
       />
-      {hideLabel ? null : <span>{label}</span>}
     </label>
   );
 }

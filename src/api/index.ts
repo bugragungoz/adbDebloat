@@ -2,7 +2,7 @@
  * The backend: the Rust commands inside the app, or a simulated phone when the page runs in a
  * plain browser (`npm run dev:web`, the UI tests and the screenshots).
  */
-import type { Action, AdbTool, AppRow, BatchProgress, DeviceInfo, DownloadProgress, KnowledgeStatus, Session, Settings, Status } from './types';
+import type { Action, AdbTool, AppRow, BatchProgress, DeviceInfo, DownloadProgress, KnowledgeStatus, Launch, Session, Settings, Status, UpdateInfo, UpdateProgress, WindowAction, WindowState } from './types';
 import { call } from './invoke';
 import { mockApi } from './mock';
 
@@ -24,6 +24,19 @@ export interface Api {
   getSettings(): Promise<Settings>;
   setSettings(settings: Settings): Promise<Settings>;
   openUrl(url: string): Promise<void>;
+  windowState(): Promise<WindowState>;
+  windowAction(action: WindowAction): Promise<void>;
+  /** Null when this is the newest version. */
+  checkUpdate(): Promise<UpdateInfo | null>;
+  downloadUpdate(): Promise<void>;
+  cancelUpdate(): Promise<void>;
+  /** Closes the program and starts the new version. */
+  installUpdate(): Promise<void>;
+  launched(): Promise<Launch>;
+  onWindowState(callback: (s: WindowState) => void): Promise<() => void>;
+  /** The window was asked to close while a batch runs. */
+  onCloseAsked(callback: () => void): Promise<() => void>;
+  onUpdateProgress(callback: (p: UpdateProgress) => void): Promise<() => void>;
   /** Calls back for each package of a running batch; returns an unsubscribe. */
   onBatchProgress(callback: (p: BatchProgress) => void): Promise<() => void>;
   onDownloadProgress(callback: (p: DownloadProgress) => void): Promise<() => void>;
@@ -55,6 +68,16 @@ const tauriApi: Api = {
     const { openUrl } = await import('@tauri-apps/plugin-opener');
     await openUrl(url);
   },
+  windowState: () => call('window_state'),
+  windowAction: (action) => call('window_action', { action }),
+  checkUpdate: () => call('check_update'),
+  downloadUpdate: () => call('download_update'),
+  cancelUpdate: () => call('cancel_update'),
+  installUpdate: () => call('install_update'),
+  launched: () => call('launched'),
+  onWindowState: (callback) => listen('window-state', callback),
+  onCloseAsked: (callback) => listen('close-asked', callback),
+  onUpdateProgress: (callback) => listen('update-progress', callback),
   onBatchProgress: (callback) => listen('batch-progress', callback),
   onDownloadProgress: (callback) => listen('download-progress', callback),
 };

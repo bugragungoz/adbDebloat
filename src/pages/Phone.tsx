@@ -10,6 +10,8 @@ import { formatBytes } from '../lib/format';
 import { confirm } from '../state/dialogs';
 import { choose, current, device, devices, packages, refreshStatus, status } from '../state/device';
 import { toast } from '../state/toasts';
+import { openSettings } from '../state/commands';
+import { saveSettings, settings } from '../state/settings';
 import { page } from '../state/ui';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
@@ -55,11 +57,11 @@ function GetAdb() {
         <Button variant="primary" icon="download" onClick={() => void download()} disabled={busy}>
           {t('phone.download')}
         </Button>
-        <Button variant="quiet" icon="settings" onClick={() => (page.value = 'settings')}>
+        <Button icon="settings" onClick={() => openSettings('adb')}>
           {t('phone.haveAdb')}
         </Button>
       </div>
-      <p class="setting-meta">
+      <p class="note">
         {t('phone.terms')}{' '}
         <button type="button" class="link-button" onClick={() => void api.openUrl(TERMS_URL)}>
           {t('phone.termsLink')}
@@ -79,7 +81,7 @@ function ConnectSteps() {
         <li>{t('phone.step3')}</li>
         <li>{t('phone.step4')}</li>
       </ol>
-      <p class="setting-meta">{t('phone.xiaomiHint')}</p>
+      <p class="note">{t('phone.xiaomiHint')}</p>
     </section>
   );
 }
@@ -106,14 +108,14 @@ function Wireless() {
       <h2 class="card-title">{t('phone.wifiTitle')}</h2>
       <p class="card-text">{t('phone.wifiBody')}</p>
       <div class="form-row">
-        <TextField id="pair-address" label={t('phone.pairAddress')} value={pairAddress} onInput={setPairAddress} placeholder="192.168.1.23:37145" mono />
-        <TextField id="pair-code" label={t('phone.pairCode')} value={code} onInput={setCode} placeholder="123456" inputMode="numeric" mono />
+        <TextField id="pair-address" label={t('phone.pairAddress')} value={pairAddress} onInput={setPairAddress} placeholder="192.168.1.23:37145" />
+        <TextField id="pair-code" label={t('phone.pairCode')} value={code} onInput={setCode} placeholder="123456" inputMode="numeric" />
         <Button onClick={() => void run(() => api.pair(pairAddress, code), t('phone.paired'))} disabled={busy || !pairAddress.trim() || !code.trim()}>
           {t('phone.pair')}
         </Button>
       </div>
       <div class="form-row">
-        <TextField id="connect-address" label={t('phone.connectAddress')} value={address} onInput={setAddress} placeholder="192.168.1.23:41235" mono />
+        <TextField id="connect-address" label={t('phone.connectAddress')} value={address} onInput={setAddress} placeholder="192.168.1.23:41235" />
         <Button onClick={() => void run(() => api.connect(address), t('phone.connected'))} disabled={busy || !address.trim()}>
           {t('phone.connect')}
         </Button>
@@ -125,28 +127,28 @@ function Wireless() {
 function stateNote(d: DeviceEntry) {
   if (d.state === 'unauthorized') {
     return (
-      <Note icon="phone" tone="warn" title={t('phone.unauthorizedTitle')}>
+      <Note icon="phone" tone="caution" title={t('phone.unauthorizedTitle')}>
         {t('phone.unauthorizedBody')}
       </Note>
     );
   }
   if (d.state === 'offline') {
     return (
-      <Note icon="alert" tone="warn" title={t('phone.offlineTitle')}>
+      <Note icon="alert" tone="caution" title={t('phone.offlineTitle')}>
         {t('phone.offlineBody')}
       </Note>
     );
   }
   if (d.state === 'noPermission') {
     return (
-      <Note icon="alert" tone="warn" title={t('phone.noPermissionTitle')}>
+      <Note icon="alert" tone="caution" title={t('phone.noPermissionTitle')}>
         {t('phone.noPermissionBody')}
       </Note>
     );
   }
   if (d.state === 'otherMode') {
     return (
-      <Note icon="alert" tone="warn" title={t('phone.otherModeTitle')}>
+      <Note icon="alert" tone="caution" title={t('phone.otherModeTitle')}>
         {t('phone.otherModeBody')}
       </Note>
     );
@@ -206,12 +208,12 @@ function PhoneCard({ entry }: { entry: DeviceEntry }) {
   return (
     <section class="card phone-card" aria-label={name}>
       <span class="phone-art" aria-hidden="true">
-        <Icon name="phone" size={34} />
+        <Icon name="phone" size={32} />
       </span>
       <div class="phone-main">
         <div>
           <h2 class="phone-name">{name}</h2>
-          <p class="phone-sub">
+          <p class="muted">
             {entry.state === 'ready'
               ? t(entry.transport === 'wifi' ? 'phone.readyWifi' : 'phone.readyUsb')
               : t(`phone.state.${entry.state}`)}
@@ -281,6 +283,23 @@ function PhoneCard({ entry }: { entry: DeviceEntry }) {
   );
 }
 
+/** Three things worth knowing, once. */
+function Hints() {
+  return (
+    <section class="card">
+      <h2 class="card-title">{t('hints.title')}</h2>
+      <ul class="steps">
+        <li>{t('hints.review')}</li>
+        <li>{t('hints.rightClick')}</li>
+        <li>{t('hints.find')}</li>
+      </ul>
+      <div class="actions">
+        <Button onClick={() => void saveSettings({ hintsSeen: true })}>{t('hints.gotIt')}</Button>
+      </div>
+    </section>
+  );
+}
+
 export function Phone() {
   useEffect(() => void refreshStatus(), []);
   const s = status.value;
@@ -302,7 +321,7 @@ export function Phone() {
                 {list.map((x) => (
                   <li key={x.serial}>
                     <button type="button" class="device-row" aria-current={x.serial === d?.serial} onClick={() => choose(x.serial)}>
-                      <Icon name={x.transport === 'wifi' ? 'wifi' : 'usb'} size={16} />
+                      <Icon name={x.transport === 'wifi' ? 'wifi' : 'usb'}  />
                       <span class="grow">{x.model ? x.model.replace(/_/g, ' ') : x.serial}</span>
                       <span class="muted mono">{x.serial}</span>
                       <span class="muted">{t(`phone.state.${x.state}`)}</span>
@@ -313,6 +332,7 @@ export function Phone() {
             </section>
           ) : null}
           <Wireless />
+          {settings.value?.hintsSeen === false ? <Hints /> : null}
         </>
       )}
     </div>

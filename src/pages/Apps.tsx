@@ -6,10 +6,11 @@ import { useComputed } from '@preact/signals';
 import type { Action, AppRow, Removal } from '../api/types';
 import { collator, formatNumber, t } from '../i18n';
 import { openReview } from '../state/batch';
-import { loadPackages, loadingPackages, packages, packagesError, ready } from '../state/device';
+import { packages, packagesError, ready } from '../state/device';
 import {
   clearSelection,
   levels,
+  menu,
   openPackage,
   page,
   search,
@@ -25,7 +26,7 @@ import { Chip } from '../components/Chip';
 import { Icon } from '../components/Icon';
 import { IconButton } from '../components/IconButton';
 import { EmptyState, Note, PageHeader, SearchBox, Segmented } from '../components/Misc';
-import { displayName, firstLine, listLabel, lockReason, SafetyBadge } from '../components/Safety';
+import { displayName, firstLine, listLabel, lockReason, SafetyBadge, skipReason } from '../components/Safety';
 import { Checkbox, Switch } from '../components/Switch';
 
 const LEVEL_ORDER: Record<Level, number> = { recommended: 0, advanced: 1, expert: 2, unknown: 3, unsafe: 4 };
@@ -43,8 +44,28 @@ function matches(r: AppRow, q: string): boolean {
   return r.name.toLowerCase().includes(q) || (r.label ?? '').toLowerCase().includes(q) || (r.description ?? '').toLowerCase().includes(q);
 }
 
+/** What can be done with one app, where it was clicked. */
+function openRowMenu(e: MouseEvent, r: AppRow): void {
+  e.preventDefault();
+  e.stopPropagation();
+  const why = (action: Action): string | undefined => (canApply(action, r) ? undefined : skipReason(action, r));
+  menu.value = {
+    x: e.clientX,
+    y: e.clientY,
+    label: displayName(r),
+    items: [
+      { label: t('apps.details'), keys: 'Enter', run: () => (openPackage.value = r.name) },
+      { label: t('apps.copyName'), run: () => void navigator.clipboard.writeText(r.name) },
+      'line',
+      { label: t('action.remove'), run: () => openReview('remove', [r.name]), off: why('remove') },
+      { label: t('action.disable'), run: () => openReview('disable', [r.name]), off: why('disable') },
+      { label: t('action.restore'), run: () => openReview('restore', [r.name]), off: why('restore') },
+    ],
+  };
+}
+
 function StateText({ state }: { state: AppRow['state'] }) {
-  return <span class={`state-text ${state === 'installed' ? 'is-installed' : ''}`}>{t(`state.${state}`)}</span>;
+  return <span class={state === 'installed' ? '' : 'muted'}>{t(`state.${state}`)}</span>;
 }
 
 function Panel({ row, onClose }: { row: AppRow; onClose: () => void }) {
@@ -61,7 +82,7 @@ function Panel({ row, onClose }: { row: AppRow; onClose: () => void }) {
           <h2 class="panel-title">{displayName(row)}</h2>
           {row.label ? <span class="panel-sub mono muted">{row.name}</span> : null}
         </div>
-        <IconButton label={t('common.close')} icon="close" size="sm" onClick={onClose} />
+        <IconButton label={t('common.close')} icon="close" onClick={onClose} />
       </header>
       <div class="panel-body">
         <div class="panel-badges">
@@ -78,7 +99,7 @@ function Panel({ row, onClose }: { row: AppRow; onClose: () => void }) {
         <section class="panel-section">
           <h3 class="panel-label">{t('apps.whatItIs')}</h3>
           <p class="panel-text">{row.description ?? t('apps.noDescription')}</p>
-          {row.removal ? <p class="setting-meta">{t(`safety.${row.removal}Hint`)}</p> : null}
+          {row.removal ? <p class="note">{t(`safety.${row.removal}Hint`)}</p> : null}
         </section>
         {row.neededBy.length ? (
           <section class="panel-section">
@@ -118,7 +139,7 @@ function Panel({ row, onClose }: { row: AppRow; onClose: () => void }) {
             </Button>
           ) : null}
           {canApply('restore', row) ? (
-            <Button variant="primary" icon="restore" onClick={() => openReview('restore', [row.name])}>
+            <Button icon="restore" onClick={() => openReview('restore', [row.name])}>
               {t('action.restore')}
             </Button>
           ) : null}
@@ -158,7 +179,6 @@ export function Apps() {
   if (!d) {
     return (
       <div class="view-body">
-        <PageHeader title={t('apps.title')} />
         <EmptyState icon="phone" title={t('apps.noPhone')} body={t('apps.noPhoneBody')}>
           <Button variant="primary" onClick={() => (page.value = 'phone')}>
             {t('apps.toPhone')}
@@ -175,18 +195,15 @@ export function Apps() {
   const allOn = selectable.length > 0 && selectable.every((r) => selected.has(r.name));
   const someOn = selectable.some((r) => selected.has(r.name));
   const panelRow = all?.find((r) => r.name === openPackage.value) ?? null;
-  const recommended = rows.filter((r) => r.removal === 'recommended' && canApply('remove', r));
+  // Only what can come back: an app the owner installed is picked by hand.
+  const recommended = rows.filter((r) => r.removal === 'recommended' && r.system && canApply('remove', r));
   const count = (a: Action) => selectedRows.filter((r) => canApply(a, r)).length;
   const query = search.value.trim();
 
   return (
     <div class="view">
       <div class="view-head">
-        <PageHeader title={t('apps.title')} subtitle={t('apps.subtitle')}>
-          <Button icon="refresh" onClick={() => void loadPackages()} disabled={loadingPackages.value}>
-            {t('apps.reload')}
-          </Button>
-        </PageHeader>
+        <PageHeader title={t('apps.title')} subtitle={t('apps.subtitle')} />
         <div class="toolbar">
           <SearchBox value={search.value} onInput={(v) => (search.value = v)} placeholder={t('apps.searchPlaceholder')} />
           <Segmented
@@ -211,11 +228,11 @@ export function Apps() {
           </div>
           <span class="grow" />
           {recommended.length && stateFilter.value !== 'off' ? (
-            <Button size="sm" variant="quiet" icon="check" onClick={() => setSelected(recommended.map((r) => r.name), true)}>
+            <Button variant="quiet" icon="check" onClick={() => setSelected(recommended.map((r) => r.name), true)}>
               {t('apps.selectRecommended', { count: recommended.length })}
             </Button>
           ) : null}
-          <span class="toolbar-count muted">{t('apps.count', { count: rows.length })}</span>
+          <span class="muted num">{t('apps.count', { count: rows.length })}</span>
         </div>
       </div>
 
@@ -243,7 +260,7 @@ export function Apps() {
                       indeterminate={!allOn && someOn}
                       onChange={(on) => setSelected(selectable.map((r) => r.name), on)}
                       label={t('apps.selectShown')}
-                      hideLabel
+                     
                       disabled={!selectable.length}
                     />
                   </div>
@@ -263,8 +280,9 @@ export function Apps() {
                       tabIndex={0}
                       aria-selected={r.name === openPackage.value}
                       onClick={() => (openPackage.value = r.name === openPackage.value ? null : r.name)}
+                      onContextMenu={(e) => openRowMenu(e, r)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
+                        if (e.key === 'Enter' && e.target === e.currentTarget) {
                           e.preventDefault();
                           openPackage.value = r.name === openPackage.value ? null : r.name;
                         }
@@ -272,10 +290,10 @@ export function Apps() {
                     >
                       <div class="td" role="cell">
                         {pick ? (
-                          <Checkbox checked={selected.has(r.name)} onChange={(on) => setSelected([r.name], on)} label={t('apps.select', { name: displayName(r) })} hideLabel />
+                          <Checkbox checked={selected.has(r.name)} onChange={(on) => setSelected([r.name], on)} label={t('apps.select', { name: displayName(r) })} />
                         ) : lock ? (
                           <span title={lock} class="muted" aria-label={lock}>
-                            <Icon name="lock" size={16} />
+                            <Icon name="lock"  />
                           </span>
                         ) : null}
                       </div>
@@ -304,16 +322,16 @@ export function Apps() {
               <div class="selection-bar" role="region" aria-label={t('apps.selectionLabel')}>
                 <strong>{t('apps.selected', { count: selected.size })}</strong>
                 <span class="grow" />
-                <Button size="sm" variant="danger" icon="trash" disabled={!count('remove')} onClick={() => openReview('remove', selectedRows.map((r) => r.name))}>
+                <Button variant="danger" icon="trash" disabled={!count('remove')} onClick={() => openReview('remove', selectedRows.map((r) => r.name))}>
                   {t('action.removeCount', { count: count('remove') })}
                 </Button>
-                <Button size="sm" icon="ban" disabled={!count('disable')} onClick={() => openReview('disable', selectedRows.map((r) => r.name))}>
+                <Button icon="ban" disabled={!count('disable')} onClick={() => openReview('disable', selectedRows.map((r) => r.name))}>
                   {t('action.disableCount', { count: count('disable') })}
                 </Button>
-                <Button size="sm" icon="restore" disabled={!count('restore')} onClick={() => openReview('restore', selectedRows.map((r) => r.name))}>
+                <Button icon="restore" disabled={!count('restore')} onClick={() => openReview('restore', selectedRows.filter((r) => canApply('restore', r)).map((r) => r.name))}>
                   {t('action.restoreCount', { count: count('restore') })}
                 </Button>
-                <Button size="sm" variant="quiet" onClick={clearSelection}>
+                <Button variant="quiet" onClick={clearSelection}>
                   {t('apps.clearSelection')}
                 </Button>
               </div>

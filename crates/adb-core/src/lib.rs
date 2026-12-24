@@ -14,3 +14,4 @@ pub mod safety;
 mod sections;
 pub mod simulator;
 pub mod tools;
+pub mod update;
