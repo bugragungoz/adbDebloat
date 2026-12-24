@@ -74,8 +74,8 @@ jobs:
             target/release/bundle/msi/*.msi
 
   # A push to master whose version (package.json, kept equal to the Tauri and Cargo versions) has no
-  # release yet publishes one: tag v<version> on that commit, both installers, and the version's
-  # CHANGELOG section as the notes. To release, raise the version and push.
+  # release yet publishes one: tag v<version> on that commit, both installers with their SHA-256
+  # sums, and the version's CHANGELOG section as the notes. To release, raise the version and push.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [web, windows]
@@ -109,4 +109,7 @@ jobs:
             found { print }
           ' CHANGELOG.md > notes.md
           # The artifact keeps the bundle folders: installers/nsis/*.exe and installers/msi/*.msi.
-          gh release create "$tag" installers/*/* --target "$GITHUB_SHA" --title "adbDebloat $tag" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+          mkdir files
+          mv installers/*/* files/
+          (cd files && sha256sum -- * > SHA256SUMS.txt)
+          gh release create "$tag" files/* --target "$GITHUB_SHA" --title "adbDebloat $tag" --notes-file notes.md --repo "$GITHUB_REPOSITORY"

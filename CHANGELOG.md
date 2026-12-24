@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed: an app you installed yourself was said to be restorable. Android deletes its APK when it is removed
+  and still answers "installed" to a restore. The review now warns about such apps, and a restore counts only
+  when the APK is really there.
+- Fixed: when the phone did not say which home screen it uses, the home screen lost its protection. Nothing
+  is removed or disabled now until the phone says it.
+- Fixed: with two phones, a review made for one could have run on the other. A review now belongs to its
+  phone and closes when that phone goes away, and a selection does not carry over.
+- Fixed: a slow answer from one phone could replace the app list of another, and a slow adb was asked again
+  every two seconds.
+- Apps left out because you pressed Stop say so, instead of "The phone did not answer".
+- Releases carry `SHA256SUMS.txt`.
+
 ## 2.0.0
 
 adbDebloat is now a Windows app with a window instead of a PowerShell menu.
