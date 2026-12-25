@@ -67,3 +67,8 @@ Bilgisayarda sakladıkları:
 - `%LOCALAPPDATA%\com.bugragungoz.adbdebloat`: geçmiş, topluluk listesi, platform-tools ve pencerenin
   son yeri.
 - `%APPDATA%\com.bugragungoz.adbdebloat\settings.json`: ayarlar.
+
+## Yazı tipleri
+
+[Geist](https://vercel.com/font) ve [JetBrains Mono](https://www.jetbrains.com/lp/mono/); ikisi de SIL Open Font License ile. Temaların yazarları
+Ayarlar > Hakkında bölümünde yazar.
