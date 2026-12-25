@@ -1,5 +1,5 @@
 > [!WARNING]
-> **Henüz gerçek bir telefonda test edilmedi.** 2. sürüm, simüle edilmiş bir telefonla çalışan otomatik testlerden geçti; CI, Google'ın gerçek adb'sini Windows'ta indirip çalıştırıyor. Önce Önerilen olarak işaretli birkaç uygulamayla başlayın, telefonu deneyin, sonra devam edin. Bir şey çalışmazsa issue açın.
+> **Henüz gerçek bir telefonda denenmedi.** Önerilen olarak işaretli birkaç uygulamayla başlayın, daha fazlasını kaldırmadan önce telefonu deneyin.
 
 <p align="center">
   <img src="docs/design/icon.svg" width="96" alt="adbDebloat logosu: koyu karede eksi işaretli yeşil bir telefon çizgisi">
@@ -52,18 +52,14 @@ geri yükler.
 
 ## Nasıl yapıldı
 
-İlk sürüm, bir yapay zekâ modelinin (Claude Sonnet) yardımıyla geliştirilen bir PowerShell betiğiydi (commit
-`2a74ce1`). Sonra Claude Opus 5.5 ile bu uygulama olarak yeniden yapıldı. Kod, [Tauri](https://tauri.app) ile Rust
-ve [Preact](https://preactjs.com) ile TypeScript.
+İlk sürüm, Claude Sonnet yardımıyla yazılan bir PowerShell betiğiydi. Claude Opus 5.5 onu bu uygulama olarak yeniden
+yaptı: [Tauri](https://tauri.app) ile Rust ve [Preact](https://preactjs.com) ile TypeScript.
 
-- Binlerce paketlik topluluk listesi
+- Topluluk listesi
   [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)
-  projesinin işidir (GPL-3.0). Çalışma anında indirilir, uygulamanın içinde gelmez. Daha çok seçeneği olan, her
-  platformda çalışan bir araç için o projeyi kullanın.
+  projesinin işidir (GPL-3.0). İndirilir, uygulamanın içinde gelmez.
 - adb, Google'ın [platform-tools](https://developer.android.com/tools/releases/platform-tools) paketinden gelir;
   Google'ın koşullarıyla indirilir, uygulamanın içinde gelmez.
-- Yazı tipleri: [Geist](https://vercel.com/font) ve [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open
-  Font License). Temaların yazarları Ayarlar > Hakkında bölümünde yazar.
 
 ## Lisans
 

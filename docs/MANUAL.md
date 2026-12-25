@@ -65,3 +65,8 @@ What it keeps on the computer:
 - `%LOCALAPPDATA%\com.bugragungoz.adbdebloat`: the history, the community list, platform-tools and the
   last place of the window.
 - `%APPDATA%\com.bugragungoz.adbdebloat\settings.json`: the settings.
+
+## Fonts
+
+[Geist](https://vercel.com/font) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both under the SIL Open Font License. Settings > About names the
+authors of the themes.

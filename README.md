@@ -1,5 +1,5 @@
 > [!WARNING]
-> **Not tested on a real phone yet.** Version 2 has passed its automated tests against a simulated phone, and CI downloads Google's real adb on Windows and runs it. Start with a few apps marked Recommended and check the phone before removing more. If something does not work, open an issue.
+> **Not tested on a real phone yet.** Start with a few apps marked Recommended and check the phone before removing more.
 
 <p align="center">
   <img src="docs/design/icon.svg" width="96" alt="adbDebloat logo: a green phone outline with a minus sign on a dark square">
@@ -48,18 +48,14 @@ phone with what it does and how safe it is to remove, and removes, disables or r
 
 ## How it was made
 
-Version 1 was a PowerShell script (commit `2a74ce1`), developed with assistance from an AI model: Claude
-Sonnet. It was later rebuilt as this app with Claude Opus 5.5. The code is Rust with
-[Tauri](https://tauri.app), and TypeScript with [Preact](https://preactjs.com).
+Version 1 was a PowerShell script made with help from Claude Sonnet; Claude Opus 5.5 rebuilt it as this app, in
+Rust with [Tauri](https://tauri.app) and TypeScript with [Preact](https://preactjs.com).
 
-- The community list with several thousand packages is the work of
+- The community list is the work of
   [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)
-  (GPL-3.0). It is downloaded at run time and not included. For a cross-platform tool with more options, use
-  that project.
+  (GPL-3.0). It is downloaded, not included.
 - adb comes from Google's [platform-tools](https://developer.android.com/tools/releases/platform-tools), downloaded
   under Google's terms and not included.
-- Fonts: [Geist](https://vercel.com/font) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open Font
-  License). Settings > About names the authors of the themes.
 
 ## License
 
