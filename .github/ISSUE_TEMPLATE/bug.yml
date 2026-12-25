@@ -1,0 +1,40 @@
+name: Something is wrong / Bir şey yanlış
+description: The app does something it should not. / Uygulama yanlış bir şey yapıyor.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Türkçe veya İngilizce yazabilirsiniz. Telefonun seri numarasını ve IP adresini paylaşmayın.
+        Write in Turkish or English. Please leave out the phone's serial number and IP address.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened? / Ne yaptınız, ne oldu?
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Ne olmasını bekliyordunuz?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version (status bar) / Uygulama sürümü (durum çubuğu)
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version / Telefon ve Android sürümü
+      placeholder: Redmi 5 Plus, Android 8.1, MIUI 11
+    validations:
+      required: true
+  - type: textarea
+    id: packages
+    attributes:
+      label: Package names and the phone's answer / Paket adları ve telefonun yanıtı
+      description: The History page shows both. / İkisi de Geçmiş sayfasında yazar.

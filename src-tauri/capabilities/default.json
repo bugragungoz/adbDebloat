@@ -5,10 +5,12 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "core:window:allow-start-dragging",
     "opener:allow-reveal-item-in-dir",
     {
       "identifier": "opener:allow-open-url",
       "allow": [
+        { "url": "https://github.com/bugragungoz" },
         { "url": "https://github.com/bugragungoz/*" },
         { "url": "https://github.com/Universal-Debloater-Alliance/*" },
         { "url": "https://developer.android.com/*" }

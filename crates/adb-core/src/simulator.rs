@@ -13,6 +13,9 @@ pub struct SimPackage {
     pub path: String,
     pub system: bool,
     pub state: PackageState,
+    /// Android deleted the APK: an app the owner installed was removed. Its data is still there.
+    #[serde(default)]
+    pub apk_gone: bool,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -82,6 +85,7 @@ impl Phone {
                     path: format!("{dir}/{name}/base.apk"),
                     system,
                     state: PackageState::Installed,
+                    apk_gone: false,
                 },
             );
         }
@@ -147,6 +151,7 @@ impl Simulator {
                 match phone.packages.get_mut(package) {
                     Some(p) if p.state != PackageState::Removed => {
                         p.state = PackageState::Removed;
+                        p.apk_gone = !p.system;
                         "Success\n".into()
                     }
                     _ => "Failure [not installed for 0]\n".into(),
@@ -173,10 +178,17 @@ impl Simulator {
             },
             ["pm", "install-existing", "--user", "0", _] => match phone.packages.get_mut(package) {
                 Some(p) => {
-                    p.state = PackageState::Installed;
+                    // A real phone says "installed" even when the APK is gone.
+                    if !p.apk_gone {
+                        p.state = PackageState::Installed;
+                    }
                     format!("Package {package} installed for user: 0\n")
                 }
                 None => format!("Error: Package {package} doesn't exist\n"),
+            },
+            ["pm", "path", _] => match phone.packages.get(package) {
+                Some(p) if p.state != PackageState::Removed => format!("package:{}\n", p.path),
+                _ => String::new(),
             },
             ["ip", "-f", "inet", "addr", "show", "wlan0"] => {
                 "32: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n    inet 192.168.1.23/24 brd 192.168.1.255 scope global wlan0\n".into()

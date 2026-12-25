@@ -2,7 +2,7 @@
  * The review dialog: what will change and what will be skipped (and why) before anything is sent
  * to the phone, then each package's result as it comes in.
  */
-import type { Action, AppRow, ItemResult, Removal } from '../api/types';
+import type { AppRow, ItemResult, Removal } from '../api/types';
 import { collator, formatNumber, t } from '../i18n';
 import { closeReview, review, run, startBatch, stopBatch } from '../state/batch';
 import { packages } from '../state/device';
@@ -11,19 +11,10 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { Icon } from '../components/Icon';
 import { Note } from '../components/Misc';
-import { displayName, lockReason, SafetyBadge } from '../components/Safety';
+import { displayName, SafetyBadge, skipReason } from '../components/Safety';
 import { canApply } from './Apps';
 
 const RISK: Record<Removal | 'unknown', number> = { unsafe: 0, expert: 1, unknown: 2, advanced: 3, recommended: 4 };
-
-/** Why a package is left out of a batch. */
-function skipReason(action: Action, r: AppRow): string {
-  const lock = action === 'restore' ? null : lockReason(r);
-  if (lock) return lock;
-  if (action === 'remove') return t('review.alreadyRemoved');
-  if (action === 'disable') return t(r.state === 'removed' ? 'review.removedNotDisabled' : 'review.alreadyDisabled');
-  return t('review.alreadyInstalled');
-}
 
 export function failureText(item: ItemResult): string {
   if (!item.failure) return '';
@@ -61,13 +52,13 @@ function Results() {
               <span class="pkg-name mono muted truncate">{i.package}</span>
             </span>
             <span class={`result-icon ${i.ok ? 'is-ok' : 'is-failed'}`}>
-              <Icon name={i.ok ? 'checkCircle' : 'alert'} size={16} title={i.ok ? t('review.ok') : t('review.failed')} />
+              <Icon name={i.ok ? 'checkCircle' : 'alert'}  title={i.ok ? t('review.ok') : t('review.failed')} />
             </span>
             {i.ok ? null : <span class="review-reason">{failureText(i)}</span>}
           </li>
         ))}
       </ul>
-      {failed && r.action === 'disable' && r.results.some((i) => i.failure?.code === 'disable_refused') ? <p class="setting-meta">{t('review.tryRemove')}</p> : null}
+      {failed && r.action === 'disable' && r.results.some((i) => i.failure?.code === 'disable_refused') ? <p class="note">{t('review.tryRemove')}</p> : null}
     </div>
   );
 }
@@ -86,15 +77,15 @@ export function ReviewDialog() {
   const go = rows.filter((x) => canApply(req.action, x));
   const skip = rows.filter((x) => !canApply(req.action, x));
   const risky = go.filter((x) => x.removal === 'advanced' || x.removal === 'expert' || x.removal === null);
+  // Android keeps no copy of an app the owner installed, so removing it cannot be undone.
+  const yours = req.action === 'remove' ? go.filter((x) => !x.system) : [];
   const running = r !== null && r.session === null && r.error === null;
   const finished = r !== null && !running;
   const title = finished
     ? t('review.doneTitle')
     : running
       ? t(`review.running.${req.action}`, { count: r.total })
-      : req.undo
-        ? t('review.undoTitle')
-        : t(`review.title.${req.action}`, { count: go.length });
+      : t(`review.title.${req.action}`, { count: go.length });
 
   return (
     <Dialog
@@ -115,7 +106,7 @@ export function ReviewDialog() {
               {t('common.cancel')}
             </Button>
             <Button
-              variant={req.action === 'restore' ? 'primary' : 'danger'}
+              variant="danger"
               disabled={!go.length}
               onClick={() => void startBatch(go.map((x) => x.name))}
             >
@@ -130,20 +121,25 @@ export function ReviewDialog() {
       ) : (
         <div class="review-groups">
           <p class="review-intro">{t(`review.explain.${req.action}`)}</p>
-          {risky.length && req.action !== 'restore' ? (
-            <Note icon="alert" tone="warn" title={t('review.riskyTitle', { count: risky.length })}>
+          {yours.length ? (
+            <Note icon="alert" tone="warn" title={t('review.yoursTitle', { count: yours.length })}>
+              {t('review.yoursBody', { names: yours.map(displayName).join(', ') })}
+            </Note>
+          ) : null}
+          {risky.length ? (
+            <Note icon="alert" tone="caution" title={t('review.riskyTitle', { count: risky.length })}>
               {t('review.riskyBody')}
             </Note>
           ) : null}
-          {settings.value?.expertMode && go.some((x) => x.removal === 'expert') && req.action !== 'restore' ? (
-            <Note icon="alert" tone="warn" title={t('review.expertTitle')}>
+          {settings.value?.expertMode && go.some((x) => x.removal === 'expert') ? (
+            <Note icon="alert" tone="caution" title={t('review.expertTitle')}>
               {t('review.expertBody')}
             </Note>
           ) : null}
           {go.length ? (
             <section class="review-group">
               <h3>
-                <Icon name={req.action === 'restore' ? 'restore' : req.action === 'remove' ? 'trash' : 'ban'} size={14} />
+                <Icon name={req.action === 'remove' ? 'trash' : 'ban'} size={14} />
                 {t(`review.will.${req.action}`, { count: go.length })}
               </h3>
               <ul class="review-list">

@@ -2,20 +2,25 @@
 //! `adb-core`; this crate wires it to Tauri.
 
 mod commands;
+mod instance;
 mod settings;
 mod state;
+mod update;
+mod window;
 
 use std::sync::Arc;
 use tauri::Manager;
 
 pub fn run() {
+    if update::before_the_window() {
+        return;
+    }
+    let context = tauri::generate_context!();
+    instance::stop_if_the_other_hangs(&context.config().identifier);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // Two windows would send commands to the same phone at once; show the first instead.
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+            window::show(app);
         }))
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
@@ -29,7 +34,9 @@ pub fn run() {
                     let _ = background.refresh_community();
                 });
             }
+            update::clean_up(&shared);
             app.manage(shared);
+            window::open(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -48,7 +55,14 @@ pub fn run() {
             commands::refresh_knowledge,
             commands::get_settings,
             commands::set_settings,
+            window::window_action,
+            window::window_state,
+            update::check_update,
+            update::download_update,
+            update::cancel_update,
+            update::install_update,
+            update::launched,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("adbDebloat could not start");
 }

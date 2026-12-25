@@ -2,7 +2,8 @@
  * A simulated phone for the plain browser: a Redmi 5 Plus on MIUI 12 with the packages such a phone
  * has, following the same safety rules as crates/adb-core/src/safety.rs. Nothing here touches a
  * real device. `?scenario=` picks a start: `noadb` (adb must be downloaded), `nophone`,
- * `unauthorized`, or the default, a phone ready to use.
+ * `unauthorized`, or the default, a phone ready to use. `?update=` offers a newer version: `installed`,
+ * `portable`, `nofile` (none for this copy), `broken` (its digest is wrong) or `offline`.
  */
 import type { Api } from '.';
 import builtin from '../../crates/adb-core/data/packages.json';
@@ -17,12 +18,17 @@ import type {
   DownloadProgress,
   ItemResult,
   KnowledgeStatus,
+  Launch,
   PackageState,
   Protection,
   Removal,
   Session,
   Settings,
   Status,
+  UpdateInfo,
+  UpdateProgress,
+  WindowAction,
+  WindowState,
 } from './types';
 
 interface Known {
@@ -208,7 +214,18 @@ const INFO: DeviceInfo = {
 };
 
 const SETTINGS_KEY = 'adbdebloat-demo-settings';
-const DEFAULT_SETTINGS: Settings = { theme: 'system', language: 'system', expertMode: false, communityList: true, adbPath: '' };
+const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  language: 'system',
+  zoom: 100,
+  ownTitleBar: true,
+  fillScreen: true,
+  checkUpdates: true,
+  hintsSeen: false,
+  expertMode: false,
+  communityList: true,
+  adbPath: '',
+};
 let settingsCache: Settings = (() => {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -221,6 +238,37 @@ let settingsCache: Settings = (() => {
 let history: Session[] = [];
 const batchListeners = new Set<(p: BatchProgress) => void>();
 const downloadListeners = new Set<(p: DownloadProgress) => void>();
+
+const updateListeners = new Set<(p: UpdateProgress) => void>();
+const windowListeners = new Set<(s: WindowState) => void>();
+const closeListeners = new Set<() => void>();
+let win: WindowState = { maximized: true, fullscreen: false, focused: true };
+let wasMaximized = true;
+let updateCancelled = false;
+
+/** What the About section shows for each `?update=` of the page; none: this is the newest version. */
+const updateScenario = params.get('update');
+const UPDATE: UpdateInfo = {
+  version: '9.9.0',
+  date: '2027-01-10',
+  page: 'https://github.com/bugragungoz/adbDebloat/releases/tag/v9.9.0',
+  size: updateScenario === 'nofile' ? null : 2_400_000,
+  copy: updateScenario === 'portable' ? 'portable' : 'installed',
+  news: [
+    {
+      version: '9.9.0',
+      groups: [
+        { title: 'Added', items: ['An example of a line that says what is new.', 'One line for each change, in the words of the changelog.'] },
+        { title: 'Fixed', items: ['What went wrong before, and where.'] },
+      ],
+    },
+  ],
+};
+
+function setWindow(next: Partial<WindowState>): void {
+  win = { ...win, ...next };
+  for (const l of windowListeners) l(win);
+}
 
 function devices(): DeviceEntry[] {
   return [usb, wifi].filter((d): d is DeviceEntry => d !== null);
@@ -273,18 +321,23 @@ function change(action: Action, p: SimPackage): ItemResult['failure'] | null {
     p.state = 'disabled';
   } else {
     if (p.state === 'installed') return { code: 'nothing_to_do', detail: '' };
+    // As on a real phone: removing an app the owner installed deletes its APK.
+    if (p.state === 'removed' && !p.system) return { code: 'apk_gone', detail: '' };
     p.state = 'installed';
   }
   return null;
 }
 
+/** A path in the settings that is not adb's, as if nothing were there. */
+const wrongPath = () => settingsCache.adbPath !== '' && !/adb(\.exe)?$/i.test(settingsCache.adbPath);
+
 export const mockApi: Api = {
   simulated: true,
   async getStatus(): Promise<Status> {
     return {
-      adb,
-      adbProblem: adb ? null : { code: 'missing', detail: '' },
-      devices: adb ? devices() : [],
+      adb: wrongPath() ? null : adb,
+      adbProblem: wrongPath() ? { code: 'broken', detail: 'No such file.' } : adb ? null : { code: 'missing', detail: '' },
+      devices: adb && !wrongPath() ? devices() : [],
       knowledge,
       busy,
       downloading,
@@ -314,7 +367,7 @@ export const mockApi: Api = {
         const item: ItemResult = { package: name, before: p?.state ?? null, ok: false };
         if (k?.label) item.label = k.label;
         const v = verdict(name, k?.removal ?? null);
-        if (stopRequested) item.failure = { code: 'no_answer', detail: '' };
+        if (stopRequested) item.failure = { code: 'stopped', detail: '' };
         else if (!p) item.failure = { code: 'unknown', detail: '' };
         else if (action !== 'restore' && v.verdict === 'needsExpert') item.failure = { code: 'needs_expert', detail: '' };
         else if (action !== 'restore' && v.verdict === 'protected') item.failure = { code: 'protected', detail: '' };
@@ -387,10 +440,12 @@ export const mockApi: Api = {
     return knowledge;
   },
   async getSettings() {
+    if (settingsCache.zoom !== 100) document.documentElement.style.setProperty('zoom', `${settingsCache.zoom}%`);
     return settingsCache;
   },
   async setSettings(settings) {
     settingsCache = settings;
+    document.documentElement.style.setProperty('zoom', settings.zoom === 100 ? '' : `${settings.zoom}%`);
     if (!settings.communityList) knowledge = { source: 'builtin', packages: Object.keys(builtin).length, fetchedAt: null };
     else if (knowledge.source === 'builtin') knowledge = { source: 'community', packages: 5381, fetchedAt: Date.now() };
     try {
@@ -402,6 +457,55 @@ export const mockApi: Api = {
   },
   async openUrl(url) {
     window.open(url, '_blank', 'noopener');
+  },
+  async windowState() {
+    return win;
+  },
+  // A page in a browser has no window of its own to move: the title bar shows the states only.
+  async windowAction(action: WindowAction) {
+    if (action === 'toggleFullscreen' || (action === 'toggleMaximize' && win.fullscreen)) {
+      if (win.fullscreen) setWindow({ fullscreen: false, maximized: wasMaximized });
+      else {
+        wasMaximized = win.maximized;
+        setWindow({ fullscreen: true, maximized: false });
+      }
+    } else if (action === 'toggleMaximize') setWindow({ maximized: !win.maximized });
+    else if (action === 'close' && busy) for (const l of closeListeners) l();
+  },
+  async checkUpdate() {
+    await wait(500);
+    if (updateScenario === 'offline') throw new AppError('update_offline', 'Dns Failed');
+    return updateScenario ? UPDATE : null;
+  },
+  async downloadUpdate() {
+    updateCancelled = false;
+    for (let done = 0; done <= UPDATE.size!; done += 200_000) {
+      await new Promise((r) => setTimeout(r, 60));
+      if (updateCancelled) throw new AppError('update_cancelled', '');
+      for (const l of updateListeners) l({ done, total: UPDATE.size! });
+    }
+    if (updateScenario === 'broken') throw new AppError('update_broken', '0000');
+  },
+  async cancelUpdate() {
+    updateCancelled = true;
+  },
+  async installUpdate() {
+    if (busy || downloading) throw new AppError('busy', '');
+  },
+  async launched() {
+    return (params.get('launched') as Launch | null) ?? 'usual';
+  },
+  async onWindowState(callback) {
+    windowListeners.add(callback);
+    return () => windowListeners.delete(callback);
+  },
+  async onCloseAsked(callback) {
+    closeListeners.add(callback);
+    return () => closeListeners.delete(callback);
+  },
+  async onUpdateProgress(callback) {
+    updateListeners.add(callback);
+    return () => updateListeners.delete(callback);
   },
   async onBatchProgress(callback) {
     batchListeners.add(callback);

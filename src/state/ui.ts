@@ -1,12 +1,21 @@
-/** Where the window is: the page, the Apps filters and selection, and the package in the panel. */
+/** Where the window is: the page, what is open over it, the Apps filters and selection. */
 import { signal } from '@preact/signals';
 import type { Removal } from '../api/types';
+import type { MenuEntry } from '../components/Menu';
 
-export type Page = 'phone' | 'apps' | 'history' | 'settings';
+export type Page = 'phone' | 'apps' | 'history';
+export type SettingsSection = 'appearance' | 'safety' | 'list' | 'adb' | 'about';
 export type StateFilter = 'installed' | 'off' | 'all';
 export type Level = Removal | 'unknown';
 
 export const page = signal<Page>('phone');
+
+/** The section of the Settings window, or null while it is closed. */
+export const settingsSection = signal<SettingsSection | null>(null);
+/** The small windows over the page: find a command, all keys. */
+export const overlay = signal<'commands' | 'keys' | null>(null);
+/** The menu that is open, at its corner on the screen. */
+export const menu = signal<{ items: MenuEntry[]; x: number; y: number; label: string } | null>(null);
 
 export const search = signal('');
 export const stateFilter = signal<StateFilter>('installed');

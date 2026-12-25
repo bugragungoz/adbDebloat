@@ -2,14 +2,14 @@
  * How safe removing a package is, as a pill with a word and an icon (never color alone), and
  * what the safety rules say about it.
  */
-import type { AppRow, Removal } from '../api/types';
+import type { Action, AppRow, Removal } from '../api/types';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 
 const TONE: Record<Removal, { tone: string; icon: string }> = {
   recommended: { tone: 'badge-ok', icon: 'check' },
   advanced: { tone: 'badge-info', icon: 'info' },
-  expert: { tone: 'badge-warn', icon: 'alert' },
+  expert: { tone: 'badge-caution', icon: 'alert' },
   unsafe: { tone: 'badge-warn', icon: 'lock' },
 };
 
@@ -31,6 +31,15 @@ export function lockReason(row: AppRow): string | null {
   if (row.verdict === 'protected') return t(`protection.${row.protection ?? 'core'}`);
   if (row.verdict === 'needsExpert') return t('protection.needsExpert');
   return null;
+}
+
+/** Why a package is left out of a batch. */
+export function skipReason(action: Action, r: AppRow): string {
+  const lock = action === 'restore' ? null : lockReason(r);
+  if (lock) return lock;
+  if (action === 'remove') return t('review.alreadyRemoved');
+  if (action === 'disable') return t(r.state === 'removed' ? 'review.removedNotDisabled' : 'review.alreadyDisabled');
+  return t('review.alreadyInstalled');
 }
 
 /** The name people know, else the package name. */

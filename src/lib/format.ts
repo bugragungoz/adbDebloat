@@ -29,3 +29,8 @@ export function formatAgo(at: number | null | undefined, now: number): string {
 export function formatDateTime(at: number): string {
   return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(at);
 }
+
+/** The time of day: "14:05". */
+export function formatTime(at: number): string {
+  return new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(at);
+}

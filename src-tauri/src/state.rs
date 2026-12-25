@@ -40,8 +40,10 @@ pub struct AppState {
     pub stop: AtomicBool,
     /// The last information read from each phone, for the safety rules.
     pub devices: Mutex<HashMap<String, DeviceInfo>>,
-    /// Something is downloading (the list or platform-tools).
+    /// platform-tools are downloading.
     pub downloading: AtomicBool,
+    pub window: crate::window::Memory,
+    pub update: crate::update::Updates,
 }
 
 pub fn now_ms() -> u64 {
@@ -73,6 +75,8 @@ impl AppState {
             stop: AtomicBool::new(false),
             devices: Mutex::new(HashMap::new()),
             downloading: AtomicBool::new(false),
+            window: Default::default(),
+            update: Default::default(),
         }
     }
 

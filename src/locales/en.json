@@ -2,14 +2,16 @@
   "common": {
     "close": "Close",
     "cancel": "Cancel",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "closeKey": "Close (Esc)",
+    "done": "Done"
   },
   "nav": {
     "label": "Pages",
     "phone": "Phone",
     "apps": "Apps",
     "history": "History",
-    "settings": "Settings"
+    "toPage": "Skip to the page"
   },
   "time": {
     "never": "never",
@@ -36,8 +38,9 @@
     "demoHint": "This page runs in a browser, so it shows a made-up phone.",
     "listCommunity": "Community list, {count} packages",
     "listBuiltin": "Built-in list, {count} packages",
-    "version": "adbDebloat {version}",
-    "github": "adbDebloat on GitHub"
+    "error": "Problem",
+    "newVersion": "v{version}, {next} is available",
+    "toAbout": "Version and updates"
   },
   "phone": {
     "title": "Phone",
@@ -107,8 +110,7 @@
   },
   "apps": {
     "title": "Apps",
-    "subtitle": "Everything installed on the phone, the safest to remove first. Select apps, then remove or disable them: you see the list before anything changes, and everything can be restored.",
-    "reload": "Read again",
+    "subtitle": "Everything installed on the phone, the safest to remove first. Select apps, then remove or disable them: you see the list before anything changes, and every preinstalled app can be restored.",
     "searchPlaceholder": "Search name or package",
     "showLabel": "Show",
     "showInstalled": "Installed",
@@ -147,7 +149,9 @@
     "noDescription": "Neither list knows this package. Look it up before you remove it.",
     "neededBy": "Needed by",
     "dependsOn": "Needs",
-    "apk": "APK"
+    "apk": "APK",
+    "details": "What it is",
+    "copyName": "Copy the package name"
   },
   "safety": {
     "recommended": "Recommended",
@@ -165,6 +169,7 @@
     "unsafe": "Marked Unsafe: removing it can stop the phone from starting.",
     "launcher": "It is the home screen in use. Choose another home app on the phone first.",
     "keyboard": "It is the keyboard in use; without it nothing could be typed, not even a PIN. Choose another keyboard first.",
+    "homeUnknown": "The phone did not say which home screen it uses, so nothing is removed or disabled. Read the phone again; Android before 7 cannot say.",
     "needsExpert": "Marked Expert. Turn on expert mode in Settings to remove it."
   },
   "list": {
@@ -205,17 +210,11 @@
       "disable": {
         "one": "Disable {count} app?",
         "other": "Disable {count} apps?"
-      },
-      "restore": {
-        "one": "Restore {count} app?",
-        "other": "Restore {count} apps?"
       }
     },
-    "undoTitle": "Undo this batch?",
     "explain": {
-      "remove": "Each app is uninstalled for you (user 0). Its APK stays in the phone's system and its data is kept, so it can be restored here at any time; a factory reset also brings it back.",
-      "disable": "Each app stays installed but never runs and its icon disappears. Some makers, Xiaomi among them, do not let adb disable their own apps; remove those instead.",
-      "restore": "Each app is installed again for you, or switched back on, with the data it had."
+      "remove": "Each app is uninstalled for you (user 0) and its data is kept. The APK of a preinstalled app stays in the phone's system, so it can be restored here at any time; a factory reset also brings it back.",
+      "disable": "Each app stays installed but never runs and its icon disappears. Some makers, Xiaomi among them, do not let adb disable their own apps; remove those instead."
     },
     "will": {
       "remove": {
@@ -225,10 +224,6 @@
       "disable": {
         "one": "{count} app will be disabled",
         "other": "{count} apps will be disabled"
-      },
-      "restore": {
-        "one": "{count} app will be restored",
-        "other": "{count} apps will be restored"
       }
     },
     "skipped": {
@@ -240,6 +235,12 @@
       "other": "{count} apps here are not marked Recommended"
     },
     "riskyBody": "Read what each one does in its panel. If something stops working, restore the app from History.",
+    "yoursTitle": {
+      "one": "{count} app here cannot be restored",
+      "other": "{count} apps here cannot be restored"
+    },
+    "yoursBody": "You installed: {names}. Android deletes the APK of such an app, so getting it back means installing it from its store again. Disable it instead if you may want it back.",
+    "phoneChanged": "The phone was disconnected or changed, so the review was closed. Nothing was sent.",
     "expertTitle": "Expert mode is on",
     "expertBody": "Apps marked Expert can break important features. Remove them one at a time and check the phone after each.",
     "start": {
@@ -250,10 +251,6 @@
       "disable": {
         "one": "Disable {count} app",
         "other": "Disable {count} apps"
-      },
-      "restore": {
-        "one": "Restore {count} app",
-        "other": "Restore {count} apps"
       }
     },
     "stop": "Stop after this one",
@@ -293,6 +290,8 @@
     "protected": "Kept by adbDebloat's safety rules.",
     "needs_expert": "Marked Expert; expert mode is off.",
     "no_answer": "The phone did not answer.",
+    "stopped": "You stopped the batch before this one.",
+    "apk_gone": "The phone no longer has its APK. Install it from its store again.",
     "other": "Unexpected answer:"
   },
   "history": {
@@ -319,15 +318,15 @@
     "undo": "Undo",
     "otherPhone": "Connect {name} to undo this batch.",
     "empty": "Nothing changed yet",
-    "emptyBody": "Batches you run on the Apps page are listed here."
+    "emptyBody": "Batches you run on the Apps page are listed here.",
+    "nothingToUndo": "Everything from that batch is already back.",
+    "toApps": "Choose apps to remove"
   },
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
     "theme": "Theme",
     "themeSystem": "Same as the system",
-    "themeDark": "Dark",
-    "themeLight": "Light",
     "language": "Language",
     "languageSystem": "Same as the system",
     "safety": "Safety",
@@ -356,12 +355,42 @@
     "adbPath": "adb to use",
     "adbPathPlaceholder": "Empty: find it",
     "adbPathHint": "The full path of adb.exe, if you want a particular one. A path copied with Copy as path works as it is.",
-    "save": "Save",
     "about": "About",
-    "aboutBody": "adbDebloat removes the apps an Android phone came with, through adb and without root, and keeps every change reversible.",
-    "version": "Version {version}",
-    "source": "Source code on GitHub",
-    "license": "MIT License. The community list is GPL-3.0 and is downloaded, not included."
+    "sections": "Settings sections",
+    "savedAsYouGo": "Saved as you go",
+    "zoom": "Interface size",
+    "zoomHint": "Ctrl + and Ctrl - too; Ctrl 0 resets.",
+    "window": "Window",
+    "ownTitleBar": "Its own title bar",
+    "ownTitleBarHint": "Off: the bar of the system, with the toolbar below it.",
+    "fillScreen": "Fill the screen at the start",
+    "fillScreenHint": "Off: the size and place it had last.",
+    "always": "Always protected",
+    "alwaysBody": "The home screen and keyboard in use, the core of Android, and every app marked Unsafe. No setting turns this off.",
+    "inUse": "In use",
+    "listOff": "Turn on the community list first",
+    "adbOther": "Another adb",
+    "adbWrong": "adb does not run from there, so the one before it stays. {detail}",
+    "checkUpdates": "Look for a new version at the start",
+    "checkUpdatesHint": "Asks github.com; nothing is downloaded or installed without you.",
+    "intro": {
+      "appearance": "How adbDebloat looks and how its window opens.",
+      "safety": "Which apps may be removed or disabled.",
+      "list": "Where names, descriptions and safety levels come from.",
+      "adb": "The tool from Google that talks to the phone.",
+      "about": "The version, its updates and where to read more."
+    },
+    "words": {
+      "theme": "color dark light",
+      "zoom": "zoom scale text font",
+      "ownTitleBar": "frame border system",
+      "fillScreen": "maximize startup size place",
+      "language": "turkish english translation",
+      "expert": "risky protected advanced",
+      "community": "uad universal android debloater github",
+      "adbPath": "platform-tools path exe",
+      "checkUpdates": "update automatic"
+    }
   },
   "errors": {
     "no_adb": "Error: adb is not available. {detail}",
@@ -372,6 +401,114 @@
     "list_failed": "Error: the community list could not be updated. {detail}",
     "history_failed": "Error: the change was made, but the history could not be saved. {detail}",
     "settings_not_saved": "Error: the settings were not saved. {detail}",
-    "internal": "Error: {detail}"
+    "internal": "Error: {detail}",
+    "update_offline": "github.com could not be reached. Check the connection and try again.",
+    "update_answer": "github.com gave an answer adbDebloat does not understand. Try again later, or open the page with all versions.",
+    "update_no_file": "There is no file for this copy in the new version. Open the page with all versions.",
+    "update_broken": "The downloaded file is not the one that was published, so it was deleted. Try again.",
+    "update_io": "The update could not be written to the disk. {detail}"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "closeTitle": "Close while the phone is being changed?",
+    "closeBody": "The app being changed right now is finished by the phone. The ones after it stay as they are, and this batch is not written to the history.",
+    "closeAnyway": "Close anyway",
+    "keepOpen": "Keep open"
+  },
+  "hints": {
+    "title": "Three things to know",
+    "review": "Removing and disabling start only after you have seen the list. Ctrl+Z brings the last batch back.",
+    "rightClick": "Right click an app for everything that can be done with it.",
+    "find": "Ctrl+K finds any command or setting, F1 lists the keys.",
+    "gotIt": "Got it"
+  },
+  "commands": {
+    "find": "Find a command",
+    "placeholder": "Command or setting",
+    "none": "Nothing by that name. Try another word.",
+    "inMenu": "Menu on the logo",
+    "needsPhone": "Connect a phone first",
+    "settings": "Settings",
+    "phone": "Go to Phone",
+    "apps": "Go to Apps",
+    "history": "Go to History",
+    "read": "Read the phone again",
+    "undo": "Undo the last batch",
+    "fullscreen": "Full screen",
+    "larger": "Larger interface",
+    "smaller": "Smaller interface",
+    "usualSize": "Interface at 100 %",
+    "keys": "All keys",
+    "manual": "User manual",
+    "update": "Look for a new version",
+    "quit": "Close adbDebloat",
+    "words": {
+      "settings": "options preferences",
+      "phone": "device cable wifi connect",
+      "apps": "packages bloatware remove disable",
+      "history": "log batches undo",
+      "read": "refresh reload packages",
+      "undo": "restore bring back revert",
+      "fullscreen": "whole screen monitor",
+      "larger": "zoom in bigger size",
+      "smaller": "zoom out size",
+      "usualSize": "zoom reset normal size",
+      "keys": "shortcuts keyboard help",
+      "manual": "help guide documentation",
+      "update": "update upgrade download",
+      "quit": "exit"
+    }
+  },
+  "keys": {
+    "escape": "Close the window on top",
+    "rightClick": "Right click",
+    "rightClickDoes": "What can be done with an app",
+    "doubleClick": "Double click the title bar",
+    "doubleClickDoes": "Fill the screen or go back"
+  },
+  "about": {
+    "longName": "Android app remover",
+    "version": "Version {version} - MIT license",
+    "body": "adbDebloat removes, disables and restores the apps an Android phone came with, through adb and without root.",
+    "madeBy": "Made by",
+    "project": "The project",
+    "keys": "Keys",
+    "builtWith": "Built with Rust, Tauri and Preact. The community list is GPL-3.0; it is downloaded, not included. Not affiliated with Google, Android or any phone maker.",
+    "themes": "Themes: Nord, Dracula, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine, Everforest, Kanagawa, One Dark Pro, Night Owl, Ayu and Solarized are the work of their authors. Flexoki: Steph Ango (MIT). SynthWave '84: Robb Owen (MIT). Peach: colors of opencode (MIT). Bronze: after Hermes Agent, Nous Research (MIT). Tonal: Google Material 3 (Apache-2.0)."
+  },
+  "update": {
+    "asking": "Asking github.com...",
+    "newest": "This is the newest version (asked at {time}).",
+    "available": "Version {version} is available ({date}).",
+    "news": "What is new",
+    "byHand": "This copy cannot update itself. Download the new one from its page.",
+    "download": "Download the update",
+    "downloading": "Downloading version {version}: {done} of {total}",
+    "ready": "Version {version} is downloaded and checked.",
+    "nextInstalled": "adbDebloat closes, Windows asks for permission, and the new version opens.",
+    "nextPortable": "adbDebloat closes and the new version opens. This one stays beside it, with its version in its name.",
+    "waits": "The update waits until the phone and the downloads are done.",
+    "install": "Close and update",
+    "again": "Try again",
+    "itsPage": "Its page",
+    "allVersions": "All versions",
+    "updated": "adbDebloat is now version {version}.",
+    "notInstalled": "The update was not installed. This is still version {version}."
+  },
+  "themes": {
+    "bugra-light": "Bugra light",
+    "gruvbox-light": "Gruvbox light",
+    "everforest-light": "Everforest light",
+    "solarized-light": "Solarized light",
+    "solarized-dark": "Solarized dark",
+    "tonal-mor": "Tonal purple",
+    "tonal-mor-acik": "Tonal purple light",
+    "tonal-yesil": "Tonal green",
+    "seftali": "Peach",
+    "tunc": "Bronze",
+    "murekkep": "Ink",
+    "ozalit": "Blueprint"
   }
 }

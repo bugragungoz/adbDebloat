@@ -2,6 +2,7 @@
 
 use crate::settings::Settings;
 use crate::state::{now_ms, AdbTool, AppState};
+use crate::window;
 use adb_core::actions::Action;
 use adb_core::device::{run_batch, Adb, AdbError, ItemResult};
 use adb_core::devices::DeviceEntry;
@@ -25,7 +26,7 @@ pub struct CmdError {
 }
 
 impl CmdError {
-    fn new(code: &'static str, detail: impl Into<String>) -> Self {
+    pub fn new(code: &'static str, detail: impl Into<String>) -> Self {
         CmdError {
             code,
             detail: detail.into(),
@@ -42,10 +43,10 @@ impl From<AdbError> for CmdError {
     }
 }
 
-type Shared<'a> = State<'a, Arc<AppState>>;
+pub type Shared<'a> = State<'a, Arc<AppState>>;
 
 /// Runs blocking work off the window's thread.
-async fn blocking<T: Send + 'static>(
+pub async fn blocking<T: Send + 'static>(
     state: &Shared<'_>,
     work: impl FnOnce(Arc<AppState>) -> Result<T, CmdError> + Send + 'static,
 ) -> Result<T, CmdError> {
@@ -342,7 +343,7 @@ pub fn get_settings(state: Shared<'_>) -> Settings {
 }
 
 #[tauri::command]
-pub async fn set_settings(state: Shared<'_>, settings: Settings) -> Result<Settings, CmdError> {
+pub async fn set_settings(app: AppHandle, state: Shared<'_>, settings: Settings) -> Result<Settings, CmdError> {
     blocking(&state, move |s| {
         let before = s.settings();
         s.store
@@ -351,6 +352,7 @@ pub async fn set_settings(state: Shared<'_>, settings: Settings) -> Result<Setti
             .save(settings)
             .map_err(|e| CmdError::new("settings_not_saved", e))?;
         let after = s.settings();
+        window::apply(&app, &before, &after);
         if after.adb_path != before.adb_path {
             s.forget_adb();
         }

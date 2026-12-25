@@ -1,4 +1,8 @@
-/** Snackbar stack: short confirmations with an optional action (Undo). Errors stay until closed. */
+/**
+ * The notice at the bottom: what happened, with an optional action (Undo). One at a time; a new one
+ * takes the place of the old. It leaves after five seconds, not while the mouse is over it; an error
+ * stays until closed.
+ */
 import { signal } from '@preact/signals';
 
 export type ToastTone = 'info' | 'ok' | 'warn';
@@ -8,23 +12,27 @@ export interface Toast {
   message: string;
   tone: ToastTone;
   actionLabel?: string | undefined;
-  onAction?: (() => void | Promise<void>) | undefined;
-  /** ms; 0 keeps it until closed. */
-  duration: number;
+  onAction?: (() => void) | undefined;
 }
 
-export const toasts = signal<Toast[]>([]);
+const STAYS_MS = 5000;
+
+export const currentToast = signal<Toast | null>(null);
 let next = 1;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
-export function dismissToast(id: number): void {
-  toasts.value = toasts.value.filter((t) => t.id !== id);
+export function dismissToast(): void {
+  clearTimeout(timer);
+  currentToast.value = null;
 }
 
-export function toast(message: string, opts: Partial<Omit<Toast, 'id' | 'message'>> = {}): number {
-  const id = next++;
-  const tone = opts.tone ?? 'info';
-  const duration = opts.duration ?? (tone === 'warn' ? 0 : opts.actionLabel ? 8000 : 4000);
-  toasts.value = [...toasts.value.slice(-3), { id, message, tone, duration, actionLabel: opts.actionLabel, onAction: opts.onAction }];
-  if (duration > 0) setTimeout(() => dismissToast(id), duration);
-  return id;
+/** Stops the clock while the mouse or the focus is on the notice, and starts it again after. */
+export function holdToast(hold: boolean): void {
+  clearTimeout(timer);
+  if (!hold && currentToast.value && currentToast.value.tone !== 'warn') timer = setTimeout(dismissToast, STAYS_MS);
+}
+
+export function toast(message: string, opts: Partial<Omit<Toast, 'id' | 'message'>> = {}): void {
+  currentToast.value = { id: next++, message, tone: 'info', ...opts };
+  holdToast(false);
 }

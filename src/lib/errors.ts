@@ -2,7 +2,21 @@
 import { toAppError } from '../api/invoke';
 import { t } from '../i18n';
 
-const KNOWN = new Set(['no_adb', 'adb_failed', 'busy', 'invalid', 'download_failed', 'list_failed', 'history_failed', 'settings_not_saved']);
+const KNOWN = new Set([
+  'no_adb',
+  'adb_failed',
+  'busy',
+  'invalid',
+  'download_failed',
+  'list_failed',
+  'history_failed',
+  'settings_not_saved',
+  'update_offline',
+  'update_answer',
+  'update_no_file',
+  'update_broken',
+  'update_io',
+]);
 
 export function errorMessage(e: unknown): string {
   const err = toAppError(e);

@@ -2,14 +2,16 @@
   "common": {
     "close": "Kapat",
     "cancel": "Vazgeç",
-    "clearSearch": "Aramayı temizle"
+    "clearSearch": "Aramayı temizle",
+    "closeKey": "Kapat (Esc)",
+    "done": "Tamam"
   },
   "nav": {
     "label": "Sayfalar",
     "phone": "Telefon",
     "apps": "Uygulamalar",
     "history": "Geçmiş",
-    "settings": "Ayarlar"
+    "toPage": "Sayfaya geç"
   },
   "time": {
     "never": "hiç",
@@ -36,8 +38,9 @@
     "demoHint": "Bu sayfa tarayıcıda çalışıyor, bu yüzden uydurma bir telefon gösteriyor.",
     "listCommunity": "Topluluk listesi, {count} paket",
     "listBuiltin": "Yerleşik liste, {count} paket",
-    "version": "adbDebloat {version}",
-    "github": "GitHub'da adbDebloat"
+    "error": "Sorun var",
+    "newVersion": "v{version}, {next} çıktı",
+    "toAbout": "Sürüm ve güncellemeler"
   },
   "phone": {
     "title": "Telefon",
@@ -107,8 +110,7 @@
   },
   "apps": {
     "title": "Uygulamalar",
-    "subtitle": "Telefonda kurulu her şey, kaldırması en güvenli olanlar başta. Uygulamaları seçin, sonra kaldırın ya da devre dışı bırakın: bir şey değişmeden önce listeyi görürsünüz ve her şey geri yüklenebilir.",
-    "reload": "Yeniden oku",
+    "subtitle": "Telefonda kurulu her şey, kaldırması en güvenli olanlar başta. Uygulamaları seçin, sonra kaldırın ya da devre dışı bırakın: bir şey değişmeden önce listeyi görürsünüz ve telefonla gelen her uygulama geri yüklenebilir.",
     "searchPlaceholder": "Ad ya da paket ara",
     "showLabel": "Göster",
     "showInstalled": "Kurulu",
@@ -147,7 +149,9 @@
     "noDescription": "İki liste de bu paketi tanımıyor. Kaldırmadan önce araştırın.",
     "neededBy": "Buna ihtiyaç duyanlar",
     "dependsOn": "İhtiyaç duydukları",
-    "apk": "APK"
+    "apk": "APK",
+    "details": "Ne olduğu",
+    "copyName": "Paket adını kopyala"
   },
   "safety": {
     "recommended": "Önerilen",
@@ -165,6 +169,7 @@
     "unsafe": "Güvensiz olarak işaretli: kaldırmak telefonun açılmamasına yol açabilir.",
     "launcher": "Kullanılan ana ekran bu. Önce telefonda başka bir ana ekran uygulaması seçin.",
     "keyboard": "Kullanılan klavye bu; o olmadan bir PIN bile yazılamaz. Önce başka bir klavye seçin.",
+    "homeUnknown": "Telefon hangi ana ekranı kullandığını söylemedi, bu yüzden hiçbir şey kaldırılmaz ya da devre dışı bırakılmaz. Telefonu yeniden okuyun; Android 7 öncesi bunu söyleyemez.",
     "needsExpert": "Uzman olarak işaretli. Kaldırmak için Ayarlar'dan uzman modunu açın."
   },
   "list": {
@@ -205,17 +210,11 @@
       "disable": {
         "one": "{count} uygulama devre dışı bırakılsın mı?",
         "other": "{count} uygulama devre dışı bırakılsın mı?"
-      },
-      "restore": {
-        "one": "{count} uygulama geri yüklensin mi?",
-        "other": "{count} uygulama geri yüklensin mi?"
       }
     },
-    "undoTitle": "Bu işlem geri alınsın mı?",
     "explain": {
-      "remove": "Her uygulama sizin için (kullanıcı 0) kaldırılır. APK'sı telefonun sisteminde kalır ve verisi korunur; bu yüzden istediğiniz zaman buradan geri yüklenebilir. Fabrika ayarlarına sıfırlama da geri getirir.",
-      "disable": "Her uygulama kurulu kalır ama hiç çalışmaz ve simgesi kaybolur. Aralarında Xiaomi'nin de olduğu bazı üreticiler, adb'nin kendi uygulamalarını devre dışı bırakmasına izin vermez; onları kaldırın.",
-      "restore": "Her uygulama sizin için yeniden kurulur ya da yeniden açılır, verisiyle birlikte."
+      "remove": "Her uygulama sizin için (kullanıcı 0) kaldırılır ve verisi korunur. Telefonla gelen bir uygulamanın APK'sı telefonun sisteminde kalır; bu yüzden istediğiniz zaman buradan geri yüklenebilir. Fabrika ayarlarına sıfırlama da geri getirir.",
+      "disable": "Her uygulama kurulu kalır ama hiç çalışmaz ve simgesi kaybolur. Aralarında Xiaomi'nin de olduğu bazı üreticiler, adb'nin kendi uygulamalarını devre dışı bırakmasına izin vermez; onları kaldırın."
     },
     "will": {
       "remove": {
@@ -225,10 +224,6 @@
       "disable": {
         "one": "{count} uygulama devre dışı bırakılacak",
         "other": "{count} uygulama devre dışı bırakılacak"
-      },
-      "restore": {
-        "one": "{count} uygulama geri yüklenecek",
-        "other": "{count} uygulama geri yüklenecek"
       }
     },
     "skipped": {
@@ -240,6 +235,12 @@
       "other": "Buradaki {count} uygulama Önerilen olarak işaretli değil"
     },
     "riskyBody": "Her birinin ne yaptığını panelinde okuyun. Bir şey çalışmazsa uygulamayı Geçmiş'ten geri yükleyin.",
+    "yoursTitle": {
+      "one": "Buradaki {count} uygulama geri yüklenemez",
+      "other": "Buradaki {count} uygulama geri yüklenemez"
+    },
+    "yoursBody": "Sizin kurduklarınız: {names}. Android böyle bir uygulamanın APK'sını siler; geri almak için mağazasından yeniden kurmanız gerekir. Geri isteyebilecekseniz devre dışı bırakın.",
+    "phoneChanged": "Telefonun bağlantısı kesildi ya da telefon değişti, bu yüzden inceleme kapatıldı. Telefona hiçbir şey gönderilmedi.",
     "expertTitle": "Uzman modu açık",
     "expertBody": "Uzman olarak işaretli uygulamalar önemli özellikleri bozabilir. Onları birer birer kaldırın ve her birinden sonra telefonu deneyin.",
     "start": {
@@ -250,10 +251,6 @@
       "disable": {
         "one": "{count} uygulamayı devre dışı bırak",
         "other": "{count} uygulamayı devre dışı bırak"
-      },
-      "restore": {
-        "one": "{count} uygulamayı geri yükle",
-        "other": "{count} uygulamayı geri yükle"
       }
     },
     "stop": "Bundan sonra dur",
@@ -293,6 +290,8 @@
     "protected": "adbDebloat'ın güvenlik kuralları korudu.",
     "needs_expert": "Uzman olarak işaretli; uzman modu kapalı.",
     "no_answer": "Telefon yanıt vermedi.",
+    "stopped": "İşlemi bundan önce durdurdunuz.",
+    "apk_gone": "Telefonda artık APK'sı yok. Mağazasından yeniden kurun.",
     "other": "Beklenmeyen yanıt:"
   },
   "history": {
@@ -319,15 +318,15 @@
     "undo": "Geri al",
     "otherPhone": "Bu işlemi geri almak için {name} telefonunu bağlayın.",
     "empty": "Henüz bir şey değişmedi",
-    "emptyBody": "Uygulamalar sayfasında çalıştırdığınız işlemler burada listelenir."
+    "emptyBody": "Uygulamalar sayfasında çalıştırdığınız işlemler burada listelenir.",
+    "nothingToUndo": "O işlemdeki her şey zaten geri gelmiş.",
+    "toApps": "Kaldırılacak uygulamaları seç"
   },
   "settings": {
     "title": "Ayarlar",
     "appearance": "Görünüm",
     "theme": "Tema",
     "themeSystem": "Sistemle aynı",
-    "themeDark": "Koyu",
-    "themeLight": "Açık",
     "language": "Dil",
     "languageSystem": "Sistemle aynı",
     "safety": "Güvenlik",
@@ -356,12 +355,42 @@
     "adbPath": "Kullanılacak adb",
     "adbPathPlaceholder": "Boş: kendin bul",
     "adbPathHint": "Belirli birini istiyorsanız adb.exe'nin tam yolu. Yol olarak kopyala ile kopyalanmış bir yol olduğu gibi çalışır.",
-    "save": "Kaydet",
     "about": "Hakkında",
-    "aboutBody": "adbDebloat, bir Android telefonun birlikte geldiği uygulamaları adb üzerinden ve root olmadan kaldırır ve her değişikliği geri alınabilir tutar.",
-    "version": "Sürüm {version}",
-    "source": "GitHub'da kaynak kodu",
-    "license": "MIT Lisansı. Topluluk listesi GPL-3.0'dır; uygulamaya dahil değildir, indirilir."
+    "sections": "Ayar bölümleri",
+    "savedAsYouGo": "Değiştikçe kaydedilir",
+    "zoom": "Arayüz boyutu",
+    "zoomHint": "Ctrl + ve Ctrl - ile de olur; Ctrl 0 sıfırlar.",
+    "window": "Pencere",
+    "ownTitleBar": "Kendi başlık çubuğu",
+    "ownTitleBarHint": "Kapalıyken: sistemin çubuğu, altında araç çubuğu.",
+    "fillScreen": "Açılışta ekranı kapla",
+    "fillScreenHint": "Kapalıyken: en son sahip olduğu boyut ve yer.",
+    "always": "Her zaman korunanlar",
+    "alwaysBody": "Kullanılan ana ekran ve klavye, Android'in çekirdeği ve Güvensiz olarak işaretli her uygulama. Bunu kapatan bir ayar yok.",
+    "inUse": "Kullanımda",
+    "listOff": "Önce topluluk listesini açın",
+    "adbOther": "Başka bir adb",
+    "adbWrong": "adb oradan çalışmıyor, bu yüzden önceki kullanılmaya devam ediyor. {detail}",
+    "checkUpdates": "Açılışta yeni sürüm ara",
+    "checkUpdatesHint": "github.com'a sorar; siz istemeden hiçbir şey indirilmez ve kurulmaz.",
+    "intro": {
+      "appearance": "adbDebloat'ın görünüşü ve penceresinin açılışı.",
+      "safety": "Hangi uygulamaların kaldırılabileceği ya da devre dışı bırakılabileceği.",
+      "list": "Adların, açıklamaların ve güvenlik düzeylerinin geldiği yer.",
+      "adb": "Telefonla konuşan Google aracı.",
+      "about": "Sürüm, güncellemeleri ve daha fazlasının okunacağı yer."
+    },
+    "words": {
+      "theme": "renk koyu açık",
+      "zoom": "yakınlaştırma ölçek yazı",
+      "ownTitleBar": "çerçeve kenarlık sistem",
+      "fillScreen": "büyüt başlangıç boyut yer",
+      "language": "türkçe ingilizce çeviri",
+      "expert": "riskli korumalı ileri",
+      "community": "uad universal android debloater github",
+      "adbPath": "platform-tools yol exe",
+      "checkUpdates": "güncelleme otomatik"
+    }
   },
   "errors": {
     "no_adb": "Hata: adb kullanılamıyor. {detail}",
@@ -372,6 +401,114 @@
     "list_failed": "Hata: topluluk listesi güncellenemedi. {detail}",
     "history_failed": "Hata: değişiklik yapıldı ama geçmiş kaydedilemedi. {detail}",
     "settings_not_saved": "Hata: ayarlar kaydedilmedi. {detail}",
-    "internal": "Hata: {detail}"
+    "internal": "Hata: {detail}",
+    "update_offline": "github.com'a ulaşılamadı. Bağlantıyı denetleyip yeniden deneyin.",
+    "update_answer": "github.com, adbDebloat'ın anlamadığı bir yanıt verdi. Daha sonra yeniden deneyin ya da bütün sürümlerin sayfasını açın.",
+    "update_no_file": "Yeni sürümde bu kopya için bir dosya yok. Bütün sürümlerin sayfasını açın.",
+    "update_broken": "İndirilen dosya yayımlanan dosya değil, bu yüzden silindi. Yeniden deneyin.",
+    "update_io": "Güncelleme diske yazılamadı. {detail}"
+  },
+  "window": {
+    "minimize": "Simge durumuna küçült",
+    "maximize": "Ekranı kapla",
+    "restore": "Önceki boyut",
+    "closeTitle": "Telefon değiştirilirken kapatılsın mı?",
+    "closeBody": "Şu anda değiştirilen uygulamayı telefon tamamlar. Sonrakiler olduğu gibi kalır ve bu işlem geçmişe yazılmaz.",
+    "closeAnyway": "Yine de kapat",
+    "keepOpen": "Açık bırak"
+  },
+  "hints": {
+    "title": "Bilinecek üç şey",
+    "review": "Kaldırma ve devre dışı bırakma ancak siz listeyi gördükten sonra başlar. Ctrl+Z son işlemi geri alır.",
+    "rightClick": "Bir uygulamayla yapılabilecek her şey için ona sağ tıklayın.",
+    "find": "Ctrl+K her komutu ve ayarı bulur, F1 tuşları listeler.",
+    "gotIt": "Anladım"
+  },
+  "commands": {
+    "find": "Komut bul",
+    "placeholder": "Komut ya da ayar",
+    "none": "Bu adda bir şey yok. Başka bir kelime deneyin.",
+    "inMenu": "Logodaki menü",
+    "needsPhone": "Önce bir telefon bağlayın",
+    "settings": "Ayarlar",
+    "phone": "Telefon sayfasına git",
+    "apps": "Uygulamalar sayfasına git",
+    "history": "Geçmiş sayfasına git",
+    "read": "Telefonu yeniden oku",
+    "undo": "Son işlemi geri al",
+    "fullscreen": "Tam ekran",
+    "larger": "Arayüzü büyüt",
+    "smaller": "Arayüzü küçült",
+    "usualSize": "Arayüz %100",
+    "keys": "Bütün tuşlar",
+    "manual": "Kullanım kılavuzu",
+    "update": "Yeni sürüm ara",
+    "quit": "adbDebloat'ı kapat",
+    "words": {
+      "settings": "seçenekler tercihler",
+      "phone": "cihaz kablo wifi bağlan",
+      "apps": "paketler kaldır devre dışı bırak",
+      "history": "günlük işlemler geri al",
+      "read": "yenile paketler",
+      "undo": "geri yükle geri getir",
+      "fullscreen": "bütün ekran",
+      "larger": "yakınlaştır boyut",
+      "smaller": "uzaklaştır boyut",
+      "usualSize": "sıfırla normal boyut",
+      "keys": "kısayollar klavye yardım",
+      "manual": "yardım belge rehber",
+      "update": "güncelle güncelleme indir",
+      "quit": "çık çıkış"
+    }
+  },
+  "keys": {
+    "escape": "En üstteki pencereyi kapat",
+    "rightClick": "Sağ tık",
+    "rightClickDoes": "Bir uygulamayla yapılabilecekler",
+    "doubleClick": "Başlık çubuğuna çift tık",
+    "doubleClickDoes": "Ekranı kapla ya da önceki boyuta dön"
+  },
+  "about": {
+    "longName": "Android uygulama kaldırıcı",
+    "version": "Sürüm {version} - MIT lisansı",
+    "body": "adbDebloat, bir Android telefonun birlikte geldiği uygulamaları adb üzerinden ve root olmadan kaldırır, devre dışı bırakır ve geri yükler.",
+    "madeBy": "Yapan:",
+    "project": "Proje",
+    "keys": "Tuşlar",
+    "builtWith": "Rust, Tauri ve Preact ile yapıldı. Topluluk listesi GPL-3.0'dır; dahil değildir, indirilir. Google, Android ya da herhangi bir telefon üreticisiyle bağlantısı yoktur.",
+    "themes": "Temalar: Nord, Dracula, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine, Everforest, Kanagawa, One Dark Pro, Night Owl, Ayu ve Solarized kendi yazarlarının işidir. Flexoki: Steph Ango (MIT). SynthWave '84: Robb Owen (MIT). Şeftali: opencode'un renkleri (MIT). Tunç: Hermes Agent'tan, Nous Research (MIT). Tonal: Google Material 3 (Apache-2.0)."
+  },
+  "update": {
+    "asking": "github.com'a soruluyor...",
+    "newest": "Bu en yeni sürüm ({time} itibarıyla).",
+    "available": "{version} sürümü çıktı ({date}).",
+    "news": "Yenilikler",
+    "byHand": "Bu kopya kendini güncelleyemez. Yenisini sayfasından indirin.",
+    "download": "Güncellemeyi indir",
+    "downloading": "{version} sürümü indiriliyor: {done} / {total}",
+    "ready": "{version} sürümü indirildi ve denetlendi.",
+    "nextInstalled": "adbDebloat kapanır, Windows izin ister ve yeni sürüm açılır.",
+    "nextPortable": "adbDebloat kapanır ve yeni sürüm açılır. Bu sürüm, adında sürüm numarasıyla yanında kalır.",
+    "waits": "Güncelleme, telefondaki işlem ve indirmeler bitene kadar bekler.",
+    "install": "Kapat ve güncelle",
+    "again": "Yeniden dene",
+    "itsPage": "Sayfası",
+    "allVersions": "Bütün sürümler",
+    "updated": "adbDebloat artık {version} sürümünde.",
+    "notInstalled": "Güncelleme kurulmadı. Bu hâlâ {version} sürümü."
+  },
+  "themes": {
+    "bugra-light": "Bugra açık",
+    "gruvbox-light": "Gruvbox açık",
+    "everforest-light": "Everforest açık",
+    "solarized-light": "Solarized açık",
+    "solarized-dark": "Solarized koyu",
+    "tonal-mor": "Tonal mor",
+    "tonal-mor-acik": "Tonal mor açık",
+    "tonal-yesil": "Tonal yeşil",
+    "seftali": "Şeftali",
+    "tunc": "Tunç",
+    "murekkep": "Mürekkep",
+    "ozalit": "Ozalit"
   }
 }

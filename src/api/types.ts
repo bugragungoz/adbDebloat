@@ -53,7 +53,7 @@ export interface Status {
 
 export type PackageState = 'installed' | 'disabled' | 'removed';
 export type Removal = 'recommended' | 'advanced' | 'expert' | 'unsafe';
-export type Protection = 'core' | 'unsafe' | 'launcher' | 'keyboard';
+export type Protection = 'core' | 'unsafe' | 'launcher' | 'keyboard' | 'homeUnknown';
 export type Verdict = 'allowed' | 'needsExpert' | 'protected';
 
 export interface AppRow {
@@ -82,6 +82,8 @@ export type FailureCode =
   | 'protected'
   | 'needs_expert'
   | 'no_answer'
+  | 'stopped'
+  | 'apk_gone'
   | 'other';
 
 export interface ItemResult {
@@ -111,10 +113,52 @@ export interface DownloadProgress {
   total: number | null;
 }
 
+export const ZOOMS = [90, 100, 110, 125, 150] as const;
+export type Zoom = (typeof ZOOMS)[number];
+
 export interface Settings {
-  theme: 'system' | 'dark' | 'light';
+  /** "system", or the id of a theme in src/styles/themes.json. */
+  theme: string;
   language: 'system' | 'en' | 'tr';
+  zoom: Zoom;
+  ownTitleBar: boolean;
+  fillScreen: boolean;
+  checkUpdates: boolean;
+  hintsSeen: boolean;
   expertMode: boolean;
   communityList: boolean;
   adbPath: string;
 }
+
+export interface WindowState {
+  maximized: boolean;
+  fullscreen: boolean;
+  focused: boolean;
+}
+
+export type WindowAction = 'minimize' | 'toggleMaximize' | 'toggleFullscreen' | 'close' | 'quit';
+
+export interface News {
+  version: string;
+  groups: { title: string; items: string[] }[];
+}
+
+/** A newer version than the one running. */
+export interface UpdateInfo {
+  version: string;
+  /** "2027-01-10" */
+  date: string;
+  page: string;
+  news: News[];
+  /** Bytes; null when this copy cannot be updated from inside the program. */
+  size: number | null;
+  copy: 'installed' | 'portable';
+}
+
+export interface UpdateProgress {
+  done: number;
+  total: number;
+}
+
+/** How this start came about. */
+export type Launch = 'usual' | 'updated' | 'updateFailed';

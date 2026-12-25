@@ -38,6 +38,9 @@ pub enum Protection {
     Launcher,
     /// The keyboard in use: without it nothing can be typed, not even a PIN.
     Keyboard,
+    /// The phone did not say which home screen it uses (Android before 7, or an answer cut
+    /// short), so any package could be it.
+    HomeUnknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -62,6 +65,7 @@ pub fn assess(package: &str, entry: Option<&Entry>, device: &DeviceInfo, expert:
     }
     match entry.map(|e| e.removal) {
         Some(Removal::Unsafe) => Verdict::Protected(Protection::Unsafe),
+        _ if device.launchers.is_empty() => Verdict::Protected(Protection::HomeUnknown),
         Some(Removal::Expert) if !expert => Verdict::NeedsExpert,
         _ => Verdict::Allowed,
     }
@@ -117,6 +121,17 @@ mod tests {
             assess("com.example.boot", Some(&entry(Removal::Unsafe)), &p, true),
             Verdict::Protected(Protection::Unsafe)
         );
+    }
+
+    #[test]
+    fn nothing_goes_while_the_home_screen_is_unknown() {
+        let p = DeviceInfo::default();
+        for e in [None, Some(entry(Removal::Recommended)), Some(entry(Removal::Expert))] {
+            assert_eq!(
+                assess("com.example.home", e.as_ref(), &p, true),
+                Verdict::Protected(Protection::HomeUnknown)
+            );
+        }
     }
 
     #[test]
